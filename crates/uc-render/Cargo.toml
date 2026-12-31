@@ -1,0 +1,18 @@
+[package]
+name = "uc-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+uc-core.workspace = true
+uc-ecs.workspace = true
+uc-physics.workspace = true
+uc-world.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+bytemuck.workspace = true
+pollster.workspace = true
+png.workspace = true
+serde.workspace = true
+thiserror.workspace = true

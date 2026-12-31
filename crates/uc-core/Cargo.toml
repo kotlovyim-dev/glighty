@@ -1,0 +1,11 @@
+[package]
+name = "uc-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+glam.workspace = true
+serde.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true

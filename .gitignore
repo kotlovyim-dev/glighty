@@ -1,0 +1,8 @@
+/target
+.blood/
+*.swp
+*.swo
+.DS_Store
+games/unquenched/assets/raw/
+tmp_renders/
+render_shots/

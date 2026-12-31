@@ -1,0 +1,12 @@
+[package]
+name = "uc-realm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+uc-core.workspace = true
+uc-ecs.workspace = true
+uc-destruct.workspace = true
+serde.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,22 @@
+[package]
+name = "uc-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "uniquecore"
+path = "src/main.rs"
+
+[dependencies]
+uc-core.workspace = true
+uc-ecs.workspace = true
+uc-physics.workspace = true
+uc-world.workspace = true
+uc-destruct.workspace = true
+uc-skills.workspace = true
+uc-render.workspace = true
+uc-verify.workspace = true
+clap.workspace = true
+ron.workspace = true
+serde_json.workspace = true

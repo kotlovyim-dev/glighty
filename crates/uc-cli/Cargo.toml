@@ -16,6 +16,7 @@ uc-world.workspace = true
 uc-destruct.workspace = true
 uc-skills.workspace = true
 uc-render.workspace = true
+uc-sim.workspace = true
 uc-verify.workspace = true
 clap.workspace = true
 ron.workspace = true

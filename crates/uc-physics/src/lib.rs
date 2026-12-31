@@ -1,6 +1,8 @@
 //! Deterministic physics backend (`rapier3d`), weighted third-person character
 //! movement with sprint/crouch stamina, and spring-arm camera wall pull-in.
 
+use std::collections::BTreeMap;
+
 use rapier3d::control::KinematicCharacterController;
 use rapier3d::prelude::*;
 use uc_core::{EntityId, FIXED_DT, Vec3};
@@ -30,6 +32,8 @@ pub struct RayHit {
 /// Abstract physics boundary so `rapier3d` can be swapped (e.g., to JoltPhysics) if needed.
 pub trait PhysicsBackend {
     fn add_static_box(&mut self, center: Vec3, half_extents: Vec3);
+    fn add_removable_box(&mut self, id: &str, center: Vec3, half_extents: Vec3);
+    fn remove_collider(&mut self, id: &str) -> bool;
     fn add_static_cylinder(&mut self, center: Vec3, radius: f32, half_height: f32);
     fn move_character(
         &mut self,
@@ -57,6 +61,7 @@ pub struct RapierPhysics {
     query_pipeline: QueryPipeline,
     rigid_body_set: RigidBodySet,
     collider_set: ColliderSet,
+    named_bodies: BTreeMap<String, RigidBodyHandle>,
     dirty_queries: bool,
 }
 
@@ -79,8 +84,13 @@ impl RapierPhysics {
             query_pipeline: QueryPipeline::new(),
             rigid_body_set: RigidBodySet::new(),
             collider_set: ColliderSet::new(),
+            named_bodies: BTreeMap::new(),
             dirty_queries: true,
         }
+    }
+
+    pub fn refresh_queries(&mut self) {
+        self.ensure_queries_updated();
     }
 
     fn ensure_queries_updated(&mut self) {
@@ -107,6 +117,36 @@ impl PhysicsBackend for RapierPhysics {
         self.collider_set
             .insert_with_parent(collider, handle, &mut self.rigid_body_set);
         self.dirty_queries = true;
+    }
+
+    fn add_removable_box(&mut self, id: &str, center: Vec3, half_extents: Vec3) {
+        self.remove_collider(id);
+        let rb = RigidBodyBuilder::fixed()
+            .translation(vector![center.x, center.y, center.z])
+            .build();
+        let handle = self.rigid_body_set.insert(rb);
+        let collider = ColliderBuilder::cuboid(half_extents.x, half_extents.y, half_extents.z).build();
+        self.collider_set
+            .insert_with_parent(collider, handle, &mut self.rigid_body_set);
+        self.named_bodies.insert(id.to_string(), handle);
+        self.dirty_queries = true;
+    }
+
+    fn remove_collider(&mut self, id: &str) -> bool {
+        if let Some(handle) = self.named_bodies.remove(id) {
+            self.rigid_body_set.remove(
+                handle,
+                &mut self.island_manager,
+                &mut self.collider_set,
+                &mut self.impulse_joint_set,
+                &mut self.multibody_joint_set,
+                true,
+            );
+            self.dirty_queries = true;
+            true
+        } else {
+            false
+        }
     }
 
     fn add_static_cylinder(&mut self, center: Vec3, radius: f32, half_height: f32) {

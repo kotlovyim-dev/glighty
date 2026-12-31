@@ -1,0 +1,18 @@
+[package]
+name = "uc-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+uc-core.workspace = true
+uc-ecs.workspace = true
+uc-physics.workspace = true
+uc-world.workspace = true
+uc-destruct.workspace = true
+uc-nav.workspace = true
+uc-ai.workspace = true
+uc-loot.workspace = true
+uc-audio.workspace = true
+uc-ui.workspace = true
+serde.workspace = true

@@ -4,7 +4,10 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use uc_core::{EntityId, RunSeed, Vec3, Quat, WorldId};
+use uc_core::{
+    AlertState, EntityId, MonsterIntel, MonsterKind, Quat, RemnantSlot, RiftCategory, RunSeed,
+    Vec3, WorldId,
+};
 
 /// 3D spatial transform (right-handed Y-up, meters).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
@@ -34,7 +37,15 @@ impl Default for Transform3D {
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
 pub struct Velocity(pub Vec3);
 
-/// Core player movement & stealth state.
+fn default_health() -> f32 {
+    100.0
+}
+
+fn default_bells() -> u32 {
+    3
+}
+
+/// Core player movement, health, inventory & stealth state.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct PlayerState {
     pub stamina: f32,
@@ -44,6 +55,18 @@ pub struct PlayerState {
     pub yaw: f32,
     pub pitch: f32,
     pub lantern_lit: bool,
+    #[serde(default = "default_health")]
+    pub health: f32,
+    #[serde(default = "default_health")]
+    pub max_health: f32,
+    #[serde(default = "default_bells")]
+    pub bells_remaining: u32,
+    #[serde(default)]
+    pub hidden_factor: f32,
+    #[serde(default)]
+    pub observing_target: Option<EntityId>,
+    #[serde(default)]
+    pub strike_cooldown: f32,
 }
 
 impl Default for PlayerState {
@@ -56,11 +79,71 @@ impl Default for PlayerState {
             yaw: 0.0,
             pitch: -0.15,
             lantern_lit: true,
+            health: 100.0,
+            max_health: 100.0,
+            bells_remaining: 3,
+            hidden_factor: 0.0,
+            observing_target: None,
+            strike_cooldown: 0.0,
         }
     }
 }
 
-/// Primitive geometry descriptor for Phase 0 greybox rendering.
+/// Runtime monster state tracked deterministically in `World`.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct MonsterState {
+    pub kind: MonsterKind,
+    pub rift_power: RiftCategory,
+    pub intel: MonsterIntel,
+    pub hp: f32,
+    pub max_hp: f32,
+    pub alert: AlertState,
+    pub suspicion: f32,
+    pub facing_yaw: f32,
+    pub last_known_pos: Option<Vec3>,
+    pub patrol_points: Vec<Vec3>,
+    pub patrol_index: usize,
+    pub stagger_timer: f32,
+    pub burn_timer: f32,
+    pub search_timer: f32,
+    pub attack_cooldown: f32,
+    pub alive: bool,
+}
+
+/// Flammable spilled oil pool component.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub struct OilPool {
+    pub radius: f32,
+    pub ignited: bool,
+    pub burn_remaining: f32,
+}
+
+/// Thrown acoustic decoy bell.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub struct BellDecoy {
+    pub velocity: Vec3,
+    pub grounded: bool,
+    pub active_timer: f32,
+}
+
+/// World pickup dropped when a monster dies and rolls a Remnant.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct RemnantPickup {
+    pub item_id: String,
+    pub slot: RemnantSlot,
+    pub power: f32,
+    pub affix_tag: String,
+    pub collected: bool,
+}
+
+/// Stage extraction / exit gate trigger.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub struct ExtractionGate {
+    pub radius: f32,
+    pub open: bool,
+}
+
+/// Primitive geometry descriptor for Phase 0/1 greybox rendering.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
 pub enum PrimitiveMesh {
     Box { half_extents: Vec3 },
@@ -117,6 +200,18 @@ pub struct InputFrame {
     pub sprint: bool,
     pub crouch: bool,
     pub toggle_lantern: bool,
+    #[serde(default)]
+    pub throw_bell: bool,
+    #[serde(default)]
+    pub interact: bool,
+    #[serde(default)]
+    pub observe: bool,
+    #[serde(default)]
+    pub strike: bool,
+    #[serde(default)]
+    pub restart: bool,
+    #[serde(default)]
+    pub toggle_locale: bool,
 }
 
 /// Serializable replay log for bit-exact reproduction and regression tests.
@@ -136,6 +231,11 @@ pub struct World {
     pub transforms: BTreeMap<EntityId, Transform3D>,
     pub velocities: BTreeMap<EntityId, Velocity>,
     pub players: BTreeMap<EntityId, PlayerState>,
+    pub monsters: BTreeMap<EntityId, MonsterState>,
+    pub oil_pools: BTreeMap<EntityId, OilPool>,
+    pub bell_decoys: BTreeMap<EntityId, BellDecoy>,
+    pub remnant_pickups: BTreeMap<EntityId, RemnantPickup>,
+    pub extraction_gates: BTreeMap<EntityId, ExtractionGate>,
     pub meshes: BTreeMap<EntityId, PrimitiveMesh>,
     pub styles: BTreeMap<EntityId, SurfaceStyle>,
     pub hiding_spots: BTreeMap<EntityId, HidingSpot>,
@@ -153,6 +253,11 @@ impl World {
             transforms: BTreeMap::new(),
             velocities: BTreeMap::new(),
             players: BTreeMap::new(),
+            monsters: BTreeMap::new(),
+            oil_pools: BTreeMap::new(),
+            bell_decoys: BTreeMap::new(),
+            remnant_pickups: BTreeMap::new(),
+            extraction_gates: BTreeMap::new(),
             meshes: BTreeMap::new(),
             styles: BTreeMap::new(),
             hiding_spots: BTreeMap::new(),
@@ -191,6 +296,11 @@ impl World {
         self.transforms.remove(&id);
         self.velocities.remove(&id);
         self.players.remove(&id);
+        self.monsters.remove(&id);
+        self.oil_pools.remove(&id);
+        self.bell_decoys.remove(&id);
+        self.remnant_pickups.remove(&id);
+        self.extraction_gates.remove(&id);
         self.meshes.remove(&id);
         self.styles.remove(&id);
         self.hiding_spots.remove(&id);
@@ -232,7 +342,32 @@ impl World {
             players: self
                 .players
                 .iter()
+                .map(|(k, v)| {
+                    let mut p = v.clone();
+                    p.observing_target = p.observing_target.map(|t| remap(&t));
+                    (remap(k), p)
+                })
+                .collect(),
+            monsters: self
+                .monsters
+                .iter()
                 .map(|(k, v)| (remap(k), v.clone()))
+                .collect(),
+            oil_pools: self.oil_pools.iter().map(|(k, v)| (remap(k), *v)).collect(),
+            bell_decoys: self
+                .bell_decoys
+                .iter()
+                .map(|(k, v)| (remap(k), *v))
+                .collect(),
+            remnant_pickups: self
+                .remnant_pickups
+                .iter()
+                .map(|(k, v)| (remap(k), v.clone()))
+                .collect(),
+            extraction_gates: self
+                .extraction_gates
+                .iter()
+                .map(|(k, v)| (remap(k), *v))
                 .collect(),
             meshes: self.meshes.iter().map(|(k, v)| (remap(k), *v)).collect(),
             styles: self.styles.iter().map(|(k, v)| (remap(k), *v)).collect(),
@@ -250,7 +385,7 @@ impl World {
         }
     }
 
-    /// Deterministic FNV-1a 64-bit state hash across sorted entity transforms, velocities, and player state.
+    /// Deterministic FNV-1a 64-bit state hash across sorted entity components.
     pub fn state_hash(&self) -> u64 {
         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
         let mix_bytes = |hash: &mut u64, bytes: &[u8]| {
@@ -291,6 +426,39 @@ impl World {
             mix_bytes(&mut h, &[p.crouching as u8, p.sprinting as u8, p.lantern_lit as u8]);
             mix_f32(&mut h, p.yaw);
             mix_f32(&mut h, p.pitch);
+            mix_f32(&mut h, p.health);
+            mix_bytes(&mut h, &p.bells_remaining.to_le_bytes());
+            mix_f32(&mut h, p.hidden_factor);
+            mix_f32(&mut h, p.strike_cooldown);
+        }
+        for (eid, m) in &self.monsters {
+            mix_bytes(&mut h, &eid.index.to_le_bytes());
+            mix_bytes(&mut h, &[m.kind as u8, m.alert as u8, m.alive as u8]);
+            mix_f32(&mut h, m.hp);
+            mix_f32(&mut h, m.suspicion);
+            mix_f32(&mut h, m.facing_yaw);
+            mix_bytes(&mut h, &(m.patrol_index as u32).to_le_bytes());
+            mix_f32(&mut h, m.stagger_timer);
+            mix_f32(&mut h, m.burn_timer);
+        }
+        for (eid, o) in &self.oil_pools {
+            mix_bytes(&mut h, &eid.index.to_le_bytes());
+            mix_bytes(&mut h, &[o.ignited as u8]);
+            mix_f32(&mut h, o.burn_remaining);
+        }
+        for (eid, b) in &self.bell_decoys {
+            mix_bytes(&mut h, &eid.index.to_le_bytes());
+            mix_bytes(&mut h, &[b.grounded as u8]);
+            mix_f32(&mut h, b.active_timer);
+        }
+        for (eid, r) in &self.remnant_pickups {
+            mix_bytes(&mut h, &eid.index.to_le_bytes());
+            mix_bytes(&mut h, &[r.collected as u8]);
+            mix_f32(&mut h, r.power);
+        }
+        for (eid, g) in &self.extraction_gates {
+            mix_bytes(&mut h, &eid.index.to_le_bytes());
+            mix_bytes(&mut h, &[g.open as u8]);
         }
         h
     }

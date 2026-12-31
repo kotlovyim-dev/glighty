@@ -8,16 +8,22 @@ use std::time::Instant;
 use bytemuck::{Pod, Zeroable};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
-use uc_core::{FIXED_DT, Mat4, Vec3, Vec4};
+use uc_audio::KiraAudioEngine;
+use uc_core::{FIXED_DT, Mat4, RunSeed, Vec3, Vec4};
 use uc_ecs::{InputFrame, PrimitiveMesh, World};
-use uc_physics::{SpringCamera, step_player_movement};
-use uc_world::{CameraBookmark, WorldSpec, instantiate_world};
+use uc_sim::Stage1Session;
+use uc_ui::{HudQuad, LocaleCatalog, build_hud_quads};
+use uc_world::{CameraBookmark, WorldSpec};
 use wgpu::util::DeviceExt;
 use winit::application::ApplicationHandler;
 use winit::event::{DeviceEvent, ElementState, KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowId};
+
+fn default_true() -> bool {
+    true
+}
 
 /// Runtime toggle flags allowing A/B timing and inspection of each visual pass.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -26,6 +32,8 @@ pub struct RenderFlags {
     pub cel_banding: bool,
     pub fog: bool,
     pub ember_accent: bool,
+    #[serde(default = "default_true")]
+    pub hud: bool,
 }
 
 impl Default for RenderFlags {
@@ -35,6 +43,7 @@ impl Default for RenderFlags {
             cel_banding: true,
             fog: true,
             ember_accent: true,
+            hud: true,
         }
     }
 }
@@ -55,6 +64,7 @@ impl QualityPreset {
                 cel_banding: true,
                 fog: false,
                 ember_accent: true,
+                hud: true,
             },
             QualityPreset::Medium | QualityPreset::High => RenderFlags::default(),
         }
@@ -190,9 +200,17 @@ struct MrtTargets {
     post_bind_group: wgpu::BindGroup,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+struct HudQuadGpu {
+    rect: [f32; 4],
+    color: [f32; 4],
+}
+
 struct InkEmberPipeline {
     geom_pipeline: wgpu::RenderPipeline,
     post_pipeline: wgpu::RenderPipeline,
+    hud_pipeline: wgpu::RenderPipeline,
     frame_uniform_buf: wgpu::Buffer,
     post_uniform_buf: wgpu::Buffer,
     frame_bind_group: wgpu::BindGroup,
@@ -216,6 +234,10 @@ impl InkEmberPipeline {
         let post_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("post_outline_shader"),
             source: wgpu::ShaderSource::Wgsl(include_str!("shaders/post_outline.wgsl").into()),
+        });
+        let hud_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("hud_shader"),
+            source: wgpu::ShaderSource::Wgsl(include_str!("shaders/hud.wgsl").into()),
         });
 
         let frame_uniform_buf = device.create_buffer(&wgpu::BufferDescriptor {
@@ -414,6 +436,53 @@ impl InkEmberPipeline {
             cache: None,
         });
 
+        let hud_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("hud_layout"),
+            bind_group_layouts: &[],
+            push_constant_ranges: &[],
+        });
+
+        let hud_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("hud_pipeline"),
+            layout: Some(&hud_layout),
+            vertex: wgpu::VertexState {
+                module: &hud_shader,
+                entry_point: Some("vs_main"),
+                buffers: &[wgpu::VertexBufferLayout {
+                    array_stride: std::mem::size_of::<HudQuadGpu>() as u64,
+                    step_mode: wgpu::VertexStepMode::Instance,
+                    attributes: &[
+                        wgpu::VertexAttribute {
+                            offset: 0,
+                            shader_location: 0,
+                            format: wgpu::VertexFormat::Float32x4,
+                        },
+                        wgpu::VertexAttribute {
+                            offset: 16,
+                            shader_location: 1,
+                            format: wgpu::VertexFormat::Float32x4,
+                        },
+                    ],
+                }],
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &hud_shader,
+                entry_point: Some("fs_main"),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: target_format,
+                    blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(),
+            multiview: None,
+            cache: None,
+        });
+
         let vertex_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("cube_vertices"),
             contents: bytemuck::cast_slice(CUBE_VERTICES),
@@ -436,6 +505,7 @@ impl InkEmberPipeline {
         Self {
             geom_pipeline,
             post_pipeline,
+            hud_pipeline,
             frame_uniform_buf,
             post_uniform_buf,
             frame_bind_group,
@@ -554,6 +624,7 @@ impl InkEmberPipeline {
             target,
             fov_y_deg,
             flags,
+            hud_quads,
         } = input;
         let width = self.targets.width;
         let height = self.targets.height;
@@ -631,15 +702,18 @@ impl InkEmberPipeline {
                 continue;
             };
             let style = world.styles.get(eid).copied().unwrap_or_default();
-            let (half_extents, is_player) = match *mesh {
-                PrimitiveMesh::Box { half_extents } => (half_extents, world.players.contains_key(eid)),
+            let (half_extents, foot_origin) = match *mesh {
+                PrimitiveMesh::Box { half_extents } => (
+                    half_extents,
+                    world.players.contains_key(eid) || world.monsters.contains_key(eid),
+                ),
                 PrimitiveMesh::Cylinder { radius, half_height } => {
                     (Vec3::new(radius, half_height, radius), false)
                 }
             };
-            // Player entity origin is at the feet; shift visual box up by scaled half_height.
+            // Player and monster entity origins are at the feet; shift visual box up by scaled half_height.
             let visual_scale = half_extents * tf.scale;
-            let visual_pos = if is_player {
+            let visual_pos = if foot_origin {
                 tf.position + Vec3::new(0.0, visual_scale.y, 0.0)
             } else {
                 tf.position
@@ -744,8 +818,42 @@ impl InkEmberPipeline {
             post_pass.draw(0..3, 0..1);
         }
 
-        let draw_calls = if instance_count > 0 { 2 } else { 1 };
-        let triangles = instance_count * 12 + 1;
+        // Pass 3: Minimal Ink & Ember HUD overlay quads (stamina, health, lantern, bells, alert).
+        let hud_drawn = flags.hud && !hud_quads.is_empty();
+        if hud_drawn {
+            let gpu_quads: Vec<HudQuadGpu> = hud_quads
+                .iter()
+                .map(|q| HudQuadGpu {
+                    rect: [q.x, q.y, q.w, q.h],
+                    color: q.color,
+                })
+                .collect();
+            let hud_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("hud_quads"),
+                contents: bytemuck::cast_slice(&gpu_quads),
+                usage: wgpu::BufferUsages::VERTEX,
+            });
+            let mut hud_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("hud_overlay_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: output_view,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                occlusion_query_set: None,
+                timestamp_writes: None,
+            });
+            hud_pass.set_pipeline(&self.hud_pipeline);
+            hud_pass.set_vertex_buffer(0, hud_buf.slice(..));
+            hud_pass.draw(0..6, 0..gpu_quads.len() as u32);
+        }
+
+        let draw_calls = if instance_count > 0 { 2 } else { 1 } + u32::from(hud_drawn);
+        let triangles = instance_count * 12 + 1 + if hud_drawn { hud_quads.len() as u32 * 2 } else { 0 };
         (draw_calls, triangles)
     }
 }
@@ -757,6 +865,7 @@ struct RenderPassInput<'a> {
     target: Vec3,
     fov_y_deg: f32,
     flags: RenderFlags,
+    hud_quads: &'a [HudQuad],
 }
 
 /// Offscreen headless `wgpu` renderer (works on hardware GPUs and Lavapipe CPU Vulkan).
@@ -865,6 +974,11 @@ impl HeadlessRenderer {
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("headless_encoder"),
             });
+        let hud_quads = if flags.hud {
+            build_hud_quads(&uc_ui::HudState::default())
+        } else {
+            Vec::new()
+        };
         let (draw_calls, triangles) = self.pipeline.encode_world(
             &self.device,
             &self.queue,
@@ -876,6 +990,7 @@ impl HeadlessRenderer {
                 target: camera.target,
                 fov_y_deg: camera.fov_y_deg,
                 flags,
+                hud_quads: &hud_quads,
             },
         );
 
@@ -963,12 +1078,13 @@ impl HeadlessRenderer {
     }
 }
 
-/// Interactive desktop viewer running fixed 60 Hz simulation + `wgpu` surface rendering.
-/// Controls: WASD move, Shift sprint, Ctrl crouch, Mouse look, L lantern, F1 outlines, F2 fog, F3 cel.
-pub fn run_interactive(spec: WorldSpec, _seed: u64) -> Result<(), RenderError> {
+/// Interactive desktop viewer running fixed 60 Hz Stage 1 simulation + `wgpu` rendering + `kira` audio.
+/// Controls: WASD move, Shift sprint, Ctrl crouch, Mouse look, L lantern, Q bell, E interact,
+/// F observe, Space strike, R restart, F1 outlines, F2 fog, F3 cel, F4 en/uk, Esc quit.
+pub fn run_interactive(spec: WorldSpec, seed: u64) -> Result<(), RenderError> {
     let event_loop = EventLoop::new()?;
     event_loop.set_control_flow(ControlFlow::Poll);
-    let mut app = InteractiveApp::new(spec);
+    let mut app = InteractiveApp::new(spec, seed);
     event_loop.run_app(&mut app)?;
     if let Some(err) = app.fatal_error {
         return Err(err);
@@ -986,9 +1102,9 @@ struct GpuWindowState {
 }
 
 struct InteractiveApp {
-    world: World,
-    physics: uc_physics::RapierPhysics,
-    camera: SpringCamera,
+    session: Stage1Session,
+    audio: KiraAudioEngine,
+    locale_catalog: Option<LocaleCatalog>,
     flags: RenderFlags,
     gpu: Option<GpuWindowState>,
     held_w: bool,
@@ -997,20 +1113,26 @@ struct InteractiveApp {
     held_d: bool,
     held_shift: bool,
     held_ctrl: bool,
+    held_observe: bool,
     pending_look: [f32; 2],
     pending_toggle_lantern: bool,
+    pending_throw_bell: bool,
+    pending_interact: bool,
+    pending_strike: bool,
+    pending_restart: bool,
+    pending_toggle_locale: bool,
     accumulator: f32,
     last_frame: Instant,
     fatal_error: Option<RenderError>,
 }
 
 impl InteractiveApp {
-    fn new(spec: WorldSpec) -> Self {
-        let (world, physics, _graph, _journal) = instantiate_world(&spec, uc_core::WorldId(1));
+    fn new(spec: WorldSpec, seed: u64) -> Self {
+        let locale_catalog = LocaleCatalog::load_from_dir(Path::new("games/unquenched/locale")).ok();
         Self {
-            world,
-            physics,
-            camera: SpringCamera::default(),
+            session: Stage1Session::new(spec, RunSeed(seed)),
+            audio: KiraAudioEngine::new(None),
+            locale_catalog,
             flags: RenderFlags::default(),
             gpu: None,
             held_w: false,
@@ -1019,8 +1141,14 @@ impl InteractiveApp {
             held_d: false,
             held_shift: false,
             held_ctrl: false,
+            held_observe: false,
             pending_look: [0.0; 2],
             pending_toggle_lantern: false,
+            pending_throw_bell: false,
+            pending_interact: false,
+            pending_strike: false,
+            pending_restart: false,
+            pending_toggle_locale: false,
             accumulator: 0.0,
             last_frame: Instant::now(),
             fatal_error: None,
@@ -1077,6 +1205,33 @@ impl InteractiveApp {
             pipeline,
         })
     }
+
+    fn tr<'a>(&'a self, k: &'a str) -> &'a str {
+        let loc = self.session.hud.locale;
+        self.locale_catalog
+            .as_ref()
+            .map_or(k, |c| c.tr(loc, k))
+    }
+
+    fn formatted_title(&self) -> String {
+        let prompt = self
+            .session
+            .hud
+            .context_prompt_key
+            .as_deref()
+            .map(|k| self.tr(k))
+            .unwrap_or("");
+        format!(
+            "{} | HP {:.0}% | {} {:.0}% | Bells {} | {} {}",
+            self.tr("game.title"),
+            self.session.hud.health_ratio * 100.0,
+            self.tr("hud.stamina"),
+            self.session.hud.stamina_ratio * 100.0,
+            self.session.hud.bells_remaining,
+            prompt,
+            "[Q:Bell E:Interact F:Observe Space:Strike R:Restart F4:EN/UK]"
+        )
+    }
 }
 
 impl ApplicationHandler for InteractiveApp {
@@ -1084,8 +1239,7 @@ impl ApplicationHandler for InteractiveApp {
         if self.gpu.is_some() {
             return;
         }
-        let attrs = Window::default_attributes()
-            .with_title("UniqueCore — Phase 0 (F1: Outlines | F2: Fog | F3: Cel | L: Lantern)");
+        let attrs = Window::default_attributes().with_title(self.formatted_title());
         match event_loop.create_window(attrs) {
             Ok(win) => {
                 let win = Arc::new(win);
@@ -1148,10 +1302,16 @@ impl ApplicationHandler for InteractiveApp {
                     KeyCode::KeyD => self.held_d = pressed,
                     KeyCode::ShiftLeft | KeyCode::ShiftRight => self.held_shift = pressed,
                     KeyCode::ControlLeft | KeyCode::ControlRight => self.held_ctrl = pressed,
+                    KeyCode::KeyF => self.held_observe = pressed,
                     KeyCode::KeyL if pressed => self.pending_toggle_lantern = true,
+                    KeyCode::KeyQ if pressed => self.pending_throw_bell = true,
+                    KeyCode::KeyE if pressed => self.pending_interact = true,
+                    KeyCode::Space if pressed => self.pending_strike = true,
+                    KeyCode::KeyR if pressed => self.pending_restart = true,
                     KeyCode::F1 if pressed => self.flags.outlines = !self.flags.outlines,
                     KeyCode::F2 if pressed => self.flags.fog = !self.flags.fog,
                     KeyCode::F3 if pressed => self.flags.cel_banding = !self.flags.cel_banding,
+                    KeyCode::F4 if pressed => self.pending_toggle_locale = true,
                     KeyCode::Escape if pressed => event_loop.exit(),
                     _ => {}
                 }
@@ -1172,28 +1332,45 @@ impl ApplicationHandler for InteractiveApp {
                         sprint: self.held_shift,
                         crouch: self.held_ctrl,
                         toggle_lantern: self.pending_toggle_lantern,
+                        throw_bell: self.pending_throw_bell,
+                        interact: self.pending_interact,
+                        observe: self.held_observe,
+                        strike: self.pending_strike,
+                        restart: self.pending_restart,
+                        toggle_locale: self.pending_toggle_locale,
                     };
                     self.pending_look = [0.0; 2];
                     self.pending_toggle_lantern = false;
-                    if let Some(pid) = self.world.primary_player() {
-                        step_player_movement(&mut self.world, &mut self.physics, pid, input, FIXED_DT);
-                    }
+                    self.pending_throw_bell = false;
+                    self.pending_interact = false;
+                    self.pending_strike = false;
+                    self.pending_restart = false;
+                    self.pending_toggle_locale = false;
+                    self.session.step_tick(input, &mut self.audio);
                     self.accumulator -= FIXED_DT;
                 }
 
-                let (eye, target) = if let Some(pid) = self.world.primary_player()
-                    && let (Some(tf), Some(p)) =
-                        (self.world.transforms.get(&pid), self.world.players.get(&pid))
-                {
-                    self.camera
-                        .solve(&self.physics, tf.position, p.yaw, p.pitch, p.crouching, frame_dt)
-                } else {
-                    (Vec3::new(0.0, 3.0, 6.0), Vec3::ZERO)
+                let pid = self.session.player_id();
+                let (eye, target) = {
+                    let tf = &self.session.world.transforms[&pid];
+                    let p = &self.session.world.players[&pid];
+                    self.session.camera.solve(
+                        &self.session.physics,
+                        tf.position,
+                        p.yaw,
+                        p.pitch,
+                        p.crouching,
+                        frame_dt,
+                    )
                 };
+                let hud_quads = build_hud_quads(&self.session.hud);
 
                 if let Some(gpu) = &self.gpu
                     && let Ok(frame) = gpu.surface.get_current_texture()
                 {
+                    if self.session.tick.is_multiple_of(15) {
+                        gpu.window.set_title(&self.formatted_title());
+                    }
                     let view = frame
                         .texture
                         .create_view(&wgpu::TextureViewDescriptor::default());
@@ -1208,11 +1385,12 @@ impl ApplicationHandler for InteractiveApp {
                         &mut encoder,
                         RenderPassInput {
                             output_view: &view,
-                            world: &self.world,
+                            world: &self.session.world,
                             eye,
                             target,
                             fov_y_deg: 65.0,
                             flags: self.flags,
+                            hud_quads: &hud_quads,
                         },
                     );
                     gpu.queue.submit(Some(encoder.finish()));

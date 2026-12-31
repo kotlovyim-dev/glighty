@@ -10,6 +10,12 @@ members = [
     "crates/uc-realm",
     "crates/uc-render",
     "crates/uc-verify",
+    "crates/uc-nav",
+    "crates/uc-ai",
+    "crates/uc-loot",
+    "crates/uc-audio",
+    "crates/uc-ui",
+    "crates/uc-sim",
     "crates/uc-cli",
 ]
 
@@ -34,6 +40,7 @@ pollster = "0.4"
 png = "0.17"
 clap = { version = "4", features = ["derive"] }
 proptest = "1"
+kira = "0.9"
 
 uc-core = { path = "crates/uc-core" }
 uc-ecs = { path = "crates/uc-ecs" }
@@ -44,6 +51,12 @@ uc-world = { path = "crates/uc-world" }
 uc-realm = { path = "crates/uc-realm" }
 uc-render = { path = "crates/uc-render" }
 uc-verify = { path = "crates/uc-verify" }
+uc-nav = { path = "crates/uc-nav" }
+uc-ai = { path = "crates/uc-ai" }
+uc-loot = { path = "crates/uc-loot" }
+uc-audio = { path = "crates/uc-audio" }
+uc-ui = { path = "crates/uc-ui" }
+uc-sim = { path = "crates/uc-sim" }
 
 [profile.dev.package."*"]
 opt-level = 2

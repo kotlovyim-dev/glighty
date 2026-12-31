@@ -20,6 +20,7 @@ pub fn run_deterministic_sim(spec: &WorldSpec, seed: RunSeed, ticks: u64) -> (u6
             sprint: (t / 60) % 2 == 0,
             crouch: (t / 90) % 3 == 2,
             toggle_lantern: t == 120,
+            ..Default::default()
         };
         step_player_movement(&mut world, &mut physics, player_id, input, FIXED_DT);
     }
@@ -280,7 +281,142 @@ mod tests {
         let uk = std::fs::read_to_string(repo_root().join("games/unquenched/locale/uk.json"))
             .expect("read uk.json");
         let count = check_locale_parity(&en, &uk).expect("locale parity");
-        assert!(count >= 15);
+        assert!(count >= 60);
+    }
+
+    #[test]
+    fn stage1_world_validates_cleanly() {
+        let path = repo_root().join("games/unquenched/worlds/stage1_proving_ground.ron");
+        let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
+        let report = WorldValidator::validate(&spec);
+        assert!(report.valid, "errors: {:?}", report.errors);
+        assert!(report.warnings.is_empty(), "warnings: {:?}", report.warnings);
+    }
+
+    #[test]
+    fn stage1_bot_completes_proving_ground_and_replays_deterministically() {
+        let path = repo_root().join("games/unquenched/worlds/stage1_proving_ground.ron");
+        let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
+        let r1 = uc_sim::run_stage1_bot(&spec, RunSeed(42), 3600);
+        let r2 = uc_sim::run_stage1_bot(&spec, RunSeed(42), 3600);
+        assert_eq!(r1.final_hash, r2.final_hash);
+        assert!(r1.victory, "bot failed to finish: {r1:?}");
+        assert!(r1.traps_triggered >= 1, "expected at least 1 trap triggered: {r1:?}");
+        assert_eq!(r1.remnants_collected, r1.remnants_dropped);
+    }
+
+    #[test]
+    fn stage1_senses_respect_cover_occlusion_no_wallhack() {
+        let path = repo_root().join("games/unquenched/worlds/stage1_proving_ground.ron");
+        let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
+        let session = uc_sim::Stage1Session::new(spec, RunSeed(42));
+        let pid = session.player_id();
+        let player = &session.world.players[&pid];
+        let cfg = uc_ai::VisionConfig::for_kind(uc_core::MonsterKind::Stalker);
+        // Player behind `start_broken_cart` vs monster on the far north side of the cart.
+        let seen = uc_ai::can_see_player(
+            Vec3::new(-1.65, 0.0, 12.2),
+            std::f32::consts::PI,
+            Vec3::new(-1.65, 0.0, 15.3),
+            player,
+            &session.physics,
+            cfg,
+        );
+        assert!(!seen, "broken cart must block LOS honestly");
+    }
+
+    #[test]
+    fn stage1_stalker_smashes_barricade_and_recarves_navmesh() {
+        let path = repo_root().join("games/unquenched/worlds/stage1_proving_ground.ron");
+        let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
+        let mut session = uc_sim::Stage1Session::new(spec, RunSeed(42));
+        let start = Vec3::new(0.0, 0.0, -1.8);
+        let goal = Vec3::new(0.0, 0.0, -5.2);
+        assert!(
+            session
+                .nav
+                .blocking_dynamic_obstacle(start, goal, uc_nav::NavAgentProfile::Stalker)
+                .as_deref()
+                == Some("wood_barricade_01")
+        );
+        let collapsed = session.destruct_runtime.try_smash(
+            &mut session.support_graph,
+            "wood_barricade_01",
+            22.0,
+            CausalSource::MonsterSmash,
+            &mut session.journal,
+        );
+        assert!(!collapsed.is_empty());
+        session.nav.remove_obstacle("wood_barricade_01");
+        session.nav.process_dirty_tiles(8);
+        assert!(
+            session
+                .nav
+                .blocking_dynamic_obstacle(start, goal, uc_nav::NavAgentProfile::Stalker)
+                .is_none()
+        );
+        assert!(
+            session
+                .nav
+                .find_path(start, goal, uc_nav::NavAgentProfile::Stalker)
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn stage1_traps_award_kill_method_remnants() {
+        let mut inv = uc_loot::LootInventory::new();
+        let mut rng = DeterministicRng::new(RunSeed(99));
+        let burned = inv.resolve_monster_kill(
+            RiftCategory::Wound,
+            MonsterIntel::Stalker,
+            true,
+            KillMethod::Fire,
+            &mut rng,
+        );
+        assert_eq!(burned.remnant.as_ref().unwrap().affix_tag, "ember_burn");
+        let crushed = inv.resolve_monster_kill(
+            RiftCategory::Wound,
+            MonsterIntel::Stalker,
+            true,
+            KillMethod::FallOrCrush,
+            &mut rng,
+        );
+        assert_eq!(crushed.remnant.as_ref().unwrap().affix_tag, "weight");
+    }
+
+    #[test]
+    fn stage1_defeat_and_restart_resets_cleanly() {
+        let path = repo_root().join("games/unquenched/worlds/stage1_proving_ground.ron");
+        let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
+        let mut session = uc_sim::Stage1Session::new(spec, RunSeed(42));
+        let initial_hash = session.state_hash();
+        let mut audio = uc_audio::HeadlessAudioSink::new();
+        let pid = session.player_id();
+        session.world.players.get_mut(&pid).unwrap().health = 0.0;
+        session.outcome = uc_core::GameOutcome::Defeated;
+        session.step_tick(
+            InputFrame {
+                restart: true,
+                ..Default::default()
+            },
+            &mut audio,
+        );
+        assert_eq!(session.outcome, uc_core::GameOutcome::Playing);
+        assert_eq!(session.tick, 0);
+        assert_eq!(session.state_hash(), initial_hash);
+    }
+
+    #[test]
+    fn stage1_audio_state_and_silence_ducking() {
+        use uc_audio::AudioSink;
+        let mut audio = uc_audio::HeadlessAudioSink::new();
+        audio.set_music_state(uc_core::MusicState::Chase, 2.0);
+        for _ in 0..90 {
+            audio.update(FIXED_DT);
+        }
+        assert!(audio.music_weight(uc_core::MusicState::Chase) > 0.9);
+        assert!(audio.music_duck_gain() < 0.35, "close monster must duck music");
     }
 
     proptest! {

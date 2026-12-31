@@ -1,5 +1,5 @@
-//! `uniquecore` CLI for validation, deterministic simulation, skill checks,
-//! headless offscreen PNG capture, and interactive preview.
+//! `uniquecore` CLI for validation, deterministic simulation, autonomous bot runs,
+//! skill checks, headless offscreen PNG capture, and interactive Stage 1 play.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -7,6 +7,7 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand};
 use uc_core::{RunSeed, WorldId};
 use uc_render::{HeadlessRenderer, RenderFlags, run_interactive};
+use uc_sim::run_stage1_bot;
 use uc_skills::{SkillBlueprint, validate_skill};
 use uc_verify::run_deterministic_sim;
 use uc_world::{WorldSpec, WorldValidator, instantiate_world};
@@ -30,6 +31,14 @@ enum Commands {
         #[arg(long, default_value_t = 300)]
         ticks: u64,
     },
+    /// Run the autonomous Stage 1 proving-ground bot and print a JSON BotReport.
+    Bot {
+        world: PathBuf,
+        #[arg(long, default_value_t = 42)]
+        seed: u64,
+        #[arg(long, default_value_t = 3600)]
+        max_ticks: u64,
+    },
     /// Render pinned camera bookmarks offscreen in Style A (Ink & Ember) and emit metrics.json.
     RenderShots {
         world: PathBuf,
@@ -43,10 +52,12 @@ enum Commands {
         no_outlines: bool,
         #[arg(long, default_value_t = false)]
         no_fog: bool,
+        #[arg(long, default_value_t = false)]
+        with_hud: bool,
     },
     /// Verify a RON list of SkillBlueprints against budget and flash-safety invariants.
     VerifySkills { skills: PathBuf },
-    /// Open an interactive desktop window for exploring a WorldSpec.
+    /// Open an interactive desktop window for playing a WorldSpec (Stage 1 session).
     Play {
         world: PathBuf,
         #[arg(long, default_value_t = 42)]
@@ -91,6 +102,23 @@ fn run(cli: Cli) -> Result<(), String> {
             println!("{}", serde_json::to_string_pretty(&out).unwrap());
             Ok(())
         }
+        Commands::Bot {
+            world,
+            seed,
+            max_ticks,
+        } => {
+            let spec = WorldSpec::load_ron(&world).map_err(|e| e.to_string())?;
+            let report = run_stage1_bot(&spec, RunSeed(seed), max_ticks);
+            println!("{}", serde_json::to_string_pretty(&report).unwrap());
+            if report.victory {
+                Ok(())
+            } else {
+                Err(format!(
+                    "bot did not reach victory on '{}' (defeated={}, ticks={})",
+                    spec.name, report.defeated, report.ticks
+                ))
+            }
+        }
         Commands::RenderShots {
             world,
             out,
@@ -98,6 +126,7 @@ fn run(cli: Cli) -> Result<(), String> {
             height,
             no_outlines,
             no_fog,
+            with_hud,
         } => {
             let spec = WorldSpec::load_ron(&world).map_err(|e| e.to_string())?;
             let (ecs_world, _phys, _graph, _journal) = instantiate_world(&spec, WorldId(1));
@@ -106,6 +135,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 cel_banding: true,
                 fog: !no_fog,
                 ember_accent: true,
+                hud: with_hud,
             };
             let mut renderer =
                 HeadlessRenderer::new(width, height).map_err(|e| e.to_string())?;

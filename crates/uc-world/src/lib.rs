@@ -4,11 +4,13 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
-use uc_core::{Quat, RiftCategory, Vec3, WorldId, ZoneId};
+use uc_core::{
+    AlertState, MonsterIntel, MonsterKind, Quat, RiftCategory, Vec3, WorldId, ZoneId,
+};
 use uc_destruct::{DestructibleSpec, DestructionJournal, SupportGraph};
 use uc_ecs::{
-    HidingSpot, NameTag, PlayerState, PointLight, PrimitiveMesh, SurfaceStyle, Transform3D,
-    Velocity, World,
+    ExtractionGate, HidingSpot, MonsterState, NameTag, OilPool, PlayerState, PointLight,
+    PrimitiveMesh, SurfaceStyle, Transform3D, Velocity, World,
 };
 use uc_physics::{PhysicsBackend, RapierPhysics};
 
@@ -70,6 +72,37 @@ pub struct DestructiblePlacement {
     pub ember_intensity: f32,
     pub material_id: u32,
     pub supports: Vec<String>,
+    #[serde(default)]
+    pub blocks_nav: bool,
+    #[serde(default)]
+    pub crush_radius: f32,
+}
+
+/// Monster spawn definition for Stage 1+ worlds.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct MonsterSpawnSpec {
+    pub name: String,
+    pub kind: MonsterKind,
+    pub rift_power: RiftCategory,
+    pub intel: MonsterIntel,
+    pub position: Vec3,
+    pub patrol_points: Vec<Vec3>,
+}
+
+/// Flammable spilled oil pool placement.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct OilPoolSpec {
+    pub name: String,
+    pub position: Vec3,
+    pub radius: f32,
+}
+
+/// Extraction / exit gate trigger placement.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct ExtractionGateSpec {
+    pub name: String,
+    pub position: Vec3,
+    pub radius: f32,
 }
 
 /// Authored hiding spot linked to a valid zone.
@@ -115,6 +148,12 @@ pub struct WorldSpec {
     pub hiding_spots: Vec<HidingSpotSpec>,
     pub lights: Vec<PointLightSpec>,
     pub cameras: Vec<CameraBookmark>,
+    #[serde(default)]
+    pub monsters: Vec<MonsterSpawnSpec>,
+    #[serde(default)]
+    pub oil_pools: Vec<OilPoolSpec>,
+    #[serde(default)]
+    pub extraction_gate: Option<ExtractionGateSpec>,
 }
 
 #[derive(Error, Debug)]
@@ -329,7 +368,7 @@ pub fn instantiate_world(
                 material_id: dest.material_id,
             },
         );
-        physics.add_static_box(dest.center, dest.half_extents);
+        physics.add_removable_box(&dest.spec.id, dest.center, dest.half_extents);
     }
     for dest in &spec.destructibles {
         for sup in &dest.supports {
@@ -358,6 +397,127 @@ pub fn instantiate_world(
                 color: light.color,
                 intensity: light.intensity,
                 radius: light.radius,
+            },
+        );
+    }
+
+    for oil in &spec.oil_pools {
+        let eid = world.spawn(Transform3D::from_translation(oil.position));
+        world.names.insert(eid, NameTag(oil.name.clone()));
+        world.oil_pools.insert(
+            eid,
+            OilPool {
+                radius: oil.radius,
+                ignited: false,
+                burn_remaining: 0.0,
+            },
+        );
+        world.meshes.insert(
+            eid,
+            PrimitiveMesh::Cylinder {
+                radius: oil.radius,
+                half_height: 0.03,
+            },
+        );
+        world.styles.insert(
+            eid,
+            SurfaceStyle {
+                base_color: [0.06, 0.06, 0.07],
+                ember_intensity: 0.0,
+                material_id: 11,
+            },
+        );
+    }
+
+    if let Some(gate) = &spec.extraction_gate {
+        let eid = world.spawn(Transform3D::from_translation(gate.position));
+        world.names.insert(eid, NameTag(gate.name.clone()));
+        world.extraction_gates.insert(
+            eid,
+            ExtractionGate {
+                radius: gate.radius,
+                open: false,
+            },
+        );
+        world.meshes.insert(
+            eid,
+            PrimitiveMesh::Box {
+                half_extents: Vec3::new(1.5, 1.8, 0.18),
+            },
+        );
+        world.styles.insert(
+            eid,
+            SurfaceStyle {
+                base_color: [0.18, 0.19, 0.21],
+                ember_intensity: 0.45,
+                material_id: 18,
+            },
+        );
+    }
+
+    for m in &spec.monsters {
+        let (half_extents, max_hp, base_color, core_ember) = match m.kind {
+            MonsterKind::Drone => (Vec3::new(0.32, 0.45, 0.32), 30.0, [0.22, 0.22, 0.24], 0.9),
+            MonsterKind::Stalker => (Vec3::new(0.38, 1.50, 0.28), 250.0, [0.14, 0.14, 0.16], 1.85),
+        };
+        let eid = world.spawn(Transform3D::from_translation(m.position));
+        world.names.insert(eid, NameTag(m.name.clone()));
+        world.velocities.insert(eid, Velocity::default());
+        world.monsters.insert(
+            eid,
+            MonsterState {
+                kind: m.kind,
+                rift_power: m.rift_power,
+                intel: m.intel,
+                hp: max_hp,
+                max_hp,
+                alert: AlertState::Calm,
+                suspicion: 0.0,
+                facing_yaw: 0.0,
+                last_known_pos: None,
+                patrol_points: m.patrol_points.clone(),
+                patrol_index: 0,
+                stagger_timer: 0.0,
+                burn_timer: 0.0,
+                search_timer: 0.0,
+                attack_cooldown: 0.0,
+                alive: true,
+            },
+        );
+        world.meshes.insert(eid, PrimitiveMesh::Box { half_extents });
+        world.styles.insert(
+            eid,
+            SurfaceStyle {
+                base_color,
+                ember_intensity: 0.0,
+                material_id: match m.kind {
+                    MonsterKind::Drone => 16,
+                    MonsterKind::Stalker => 7,
+                },
+            },
+        );
+        // Subtle ember core marker rendered directly on the monster's chest height.
+        let core_id = world.spawn(Transform3D::from_translation(
+            m.position + Vec3::new(0.0, half_extents.y * 1.15, half_extents.z + 0.05),
+        ));
+        world
+            .names
+            .insert(core_id, NameTag(format!("{}_core", m.name)));
+        world.meshes.insert(
+            core_id,
+            PrimitiveMesh::Box {
+                half_extents: match m.kind {
+                    MonsterKind::Drone => Vec3::new(0.08, 0.08, 0.05),
+                    MonsterKind::Stalker => Vec3::new(0.12, 0.16, 0.06),
+                },
+            },
+        );
+        world.styles.insert(
+            core_id,
+            SurfaceStyle {
+                base_color: [1.0, 0.35, 0.05],
+                ember_intensity: core_ember,
+                material_id: 8,
             },
         );
     }

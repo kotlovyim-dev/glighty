@@ -411,3 +411,75 @@ impl RemnantRoll {
         }
     }
 }
+
+/// Phase 1 creature archetype distinguishing senses and AI behavior.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MonsterKind {
+    Drone,
+    Stalker,
+}
+
+/// High-level monster alertness state driving behavior and adaptive music.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum AlertState {
+    Calm,
+    Suspicious,
+    Searching,
+    Chasing,
+    Staggered,
+    Dead,
+}
+
+/// Adaptive music state with smooth crossfading and proximity silence ducking.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MusicState {
+    Calm,
+    Suspicion,
+    Chase,
+    Relief,
+    Death,
+}
+
+/// Ground/prop surface material controlling footstep audio and flammability cues.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SurfaceKind {
+    Stone,
+    Wood,
+    Oil,
+    Puddle,
+}
+
+/// Run outcome state for a playable stage.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum GameOutcome {
+    Playing,
+    Victory,
+    Defeated,
+}
+
+/// Equipment slot for synthesized Remnants.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum RemnantSlot {
+    Weapon,
+    Armor,
+    Charm,
+}
+
+/// Discrete 3D sound cue emitted by simulation systems into `AudioSink`.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum AudioCue {
+    FootstepStone,
+    FootstepWood,
+    BellRing,
+    OilIgnite,
+    FireCrackle,
+    RopeSnap,
+    LogCrash,
+    CrateSmash,
+    MonsterSniff,
+    MonsterGrowl,
+    PlayerStrike,
+    PlayerHit,
+    RemnantStitch,
+    GateOpen,
+}

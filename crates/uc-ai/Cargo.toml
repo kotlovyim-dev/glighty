@@ -1,0 +1,12 @@
+[package]
+name = "uc-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+uc-core.workspace = true
+uc-ecs.workspace = true
+uc-physics.workspace = true
+uc-nav.workspace = true
+serde.workspace = true

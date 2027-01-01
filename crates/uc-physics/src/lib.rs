@@ -15,8 +15,11 @@ pub const PLAYER_CROUCH_HEIGHT: f32 = 1.10;
 pub const WALK_SPEED: f32 = 3.8;
 pub const CROUCH_SPEED: f32 = 1.9;
 pub const SPRINT_SPEED: f32 = 6.2;
-pub const ACCEL_RATE: f32 = 22.0;
-pub const DECEL_RATE: f32 = 18.0;
+/// Change of speed in m/s². A sprint takes a quarter of a second to build up and a fifth to
+/// stop, and at full speed a sharp turn swings out by about a meter and a half.
+pub const WALK_ACCEL: f32 = 34.0;
+pub const SPRINT_ACCEL: f32 = 25.0;
+pub const BRAKE: f32 = 31.0;
 pub const GRAVITY: f32 = 18.0;
 pub const STAMINA_DRAIN_PER_SEC: f32 = 24.0;
 pub const STAMINA_REGEN_PER_SEC: f32 = 16.0;
@@ -89,6 +92,19 @@ impl RapierPhysics {
         }
     }
 
+    /// A walkable slab turned around the west-east axis, for stairs.
+    pub fn add_slope(&mut self, center: Vec3, half_extents: Vec3, turn: f32) {
+        let body = RigidBodyBuilder::fixed()
+            .translation(vector![center.x, center.y, center.z])
+            .rotation(vector![turn, 0.0, 0.0])
+            .build();
+        let handle = self.rigid_body_set.insert(body);
+        let slab = ColliderBuilder::cuboid(half_extents.x, half_extents.y, half_extents.z).build();
+        self.collider_set
+            .insert_with_parent(slab, handle, &mut self.rigid_body_set);
+        self.dirty_queries = true;
+    }
+
     pub fn refresh_queries(&mut self) {
         self.ensure_queries_updated();
     }
@@ -113,7 +129,8 @@ impl PhysicsBackend for RapierPhysics {
             .translation(vector![center.x, center.y, center.z])
             .build();
         let handle = self.rigid_body_set.insert(rb);
-        let collider = ColliderBuilder::cuboid(half_extents.x, half_extents.y, half_extents.z).build();
+        let collider =
+            ColliderBuilder::cuboid(half_extents.x, half_extents.y, half_extents.z).build();
         self.collider_set
             .insert_with_parent(collider, handle, &mut self.rigid_body_set);
         self.dirty_queries = true;
@@ -125,7 +142,8 @@ impl PhysicsBackend for RapierPhysics {
             .translation(vector![center.x, center.y, center.z])
             .build();
         let handle = self.rigid_body_set.insert(rb);
-        let collider = ColliderBuilder::cuboid(half_extents.x, half_extents.y, half_extents.z).build();
+        let collider =
+            ColliderBuilder::cuboid(half_extents.x, half_extents.y, half_extents.z).build();
         self.collider_set
             .insert_with_parent(collider, handle, &mut self.rigid_body_set);
         self.named_bodies.insert(id.to_string(), handle);
@@ -244,6 +262,31 @@ impl PhysicsBackend for RapierPhysics {
     }
 }
 
+/// True when a standing player fits above `foot_pos`: checks the middle and eight points
+/// around the capsule, so a low beam that only touches a shoulder still counts.
+pub fn has_standing_headroom(physics: &impl PhysicsBackend, foot_pos: Vec3) -> bool {
+    let start_y = PLAYER_CROUCH_HEIGHT - 0.15;
+    let reach = PLAYER_STAND_HEIGHT + 0.03 - start_y;
+    let edge = PLAYER_RADIUS * 0.95;
+    let diagonal = edge * std::f32::consts::FRAC_1_SQRT_2;
+    [
+        (0.0, 0.0),
+        (edge, 0.0),
+        (-edge, 0.0),
+        (0.0, edge),
+        (0.0, -edge),
+        (diagonal, diagonal),
+        (diagonal, -diagonal),
+        (-diagonal, diagonal),
+        (-diagonal, -diagonal),
+    ]
+    .into_iter()
+    .all(|(dx, dz)| {
+        let origin = foot_pos + Vec3::new(dx, start_y, dz);
+        physics.raycast(origin, Vec3::Y, reach).is_none()
+    })
+}
+
 /// Steps the primary player entity with weighted acceleration, stamina, and crouch height.
 pub fn step_player_movement(
     world: &mut World,
@@ -267,7 +310,9 @@ pub fn step_player_movement(
         state.lantern_lit = !state.lantern_lit;
     }
 
-    state.crouching = input.crouch;
+    // Letting go of crouch under something low keeps the player down until there is headroom.
+    state.crouching =
+        input.crouch || (state.crouching && !has_standing_headroom(physics, tf.position));
     let raw_move = Vec3::new(input.move_axis[0], 0.0, input.move_axis[1]);
     let moving = raw_move.length_squared() > 0.001;
     let can_sprint = input.sprint && !state.crouching && moving && state.stamina > 2.0;
@@ -296,9 +341,16 @@ pub fn step_player_movement(
     };
     let target_horiz = wish_dir * max_speed;
     let current_horiz = Vec3::new(vel.0.x, 0.0, vel.0.z);
-    let rate = if moving { ACCEL_RATE } else { DECEL_RATE };
-    let blend = (rate * dt).clamp(0.0, 1.0);
-    let next_horiz = current_horiz.lerp(target_horiz, blend);
+    let fast = current_horiz.length() > WALK_SPEED + 0.5;
+    let rate = if !moving {
+        BRAKE
+    } else if state.sprinting || fast {
+        SPRINT_ACCEL
+    } else {
+        WALK_ACCEL
+    };
+    let change = target_horiz - current_horiz;
+    let next_horiz = current_horiz + change.clamp_length_max(rate * dt);
 
     let next_y_vel = (vel.0.y - GRAVITY * dt).max(-20.0);
     let desired = Vec3::new(next_horiz.x * dt, next_y_vel * dt, next_horiz.z * dt);
@@ -315,7 +367,11 @@ pub fn step_player_movement(
     tf.position = new_foot_pos;
     tf.rotation = uc_core::Quat::from_rotation_y(state.yaw);
     tf.scale = Vec3::new(1.0, total_height / PLAYER_STAND_HEIGHT, 1.0);
-    vel.0 = Vec3::new(next_horiz.x, if grounded { 0.0 } else { next_y_vel }, next_horiz.z);
+    vel.0 = Vec3::new(
+        next_horiz.x,
+        if grounded { 0.0 } else { next_y_vel },
+        next_horiz.z,
+    );
 
     world.transforms.insert(player_id, tf);
     world.velocities.insert(player_id, vel);
@@ -382,5 +438,48 @@ impl SpringCamera {
         }
         let look_at = pivot + forward * 4.5;
         (self.current_pos, look_at)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use uc_core::WorldId;
+    use uc_ecs::{PlayerState, Transform3D, Velocity};
+
+    #[test]
+    fn player_cannot_stand_up_under_a_low_ceiling() {
+        let mut physics = RapierPhysics::new();
+        physics.add_static_box(Vec3::new(0.0, -0.25, 0.0), Vec3::new(10.0, 0.25, 10.0));
+        // Slab with its underside at 1.3 m, over z in [-1, 1].
+        physics.add_static_box(Vec3::new(0.0, 1.5, 0.0), Vec3::new(2.0, 0.2, 1.0));
+
+        let mut world = World::new(WorldId(1));
+        let pid = world.spawn(Transform3D::from_translation(Vec3::ZERO));
+        world.velocities.insert(pid, Velocity::default());
+        world.players.insert(
+            pid,
+            PlayerState {
+                crouching: true,
+                ..Default::default()
+            },
+        );
+        physics.refresh_queries();
+        let release = InputFrame::default();
+        for _ in 0..30 {
+            step_player_movement(&mut world, &mut physics, pid, release, FIXED_DT);
+        }
+        assert!(world.players[&pid].crouching, "stood up inside the slab");
+
+        // Walk out along -Z; the player rises by themself once clear.
+        let walk = InputFrame {
+            move_axis: [0.0, 1.0],
+            ..Default::default()
+        };
+        for _ in 0..120 {
+            step_player_movement(&mut world, &mut physics, pid, walk, FIXED_DT);
+        }
+        assert!(world.transforms[&pid].position.z < -1.3);
+        assert!(!world.players[&pid].crouching);
     }
 }

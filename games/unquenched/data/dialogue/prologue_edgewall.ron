@@ -1,0 +1,755 @@
+// Prologue dialogue. Every reply leads to a line that answers it; `repeat_node` is what the
+// NPC says once their scene is over. At most four replies are ever visible at a time.
+(
+    trees: {
+        "watchman_intro": (
+            id: "watchman_intro",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.greeting",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_scavenger",
+                            next_node: Some("r_scavenger"),
+                            conditions: [RequireBackground(Scavenger)],
+                            effects: [
+                                SetFact(key: "met_watchman", value: "true"),
+                                SetFact(key: "heard_radio_lullaby", value: "true"),
+                                RecordPlaystyle(axis: Trapcraft, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_medic",
+                            next_node: Some("r_medic"),
+                            conditions: [RequireBackground(Medic)],
+                            effects: [
+                                SetFact(key: "met_watchman", value: "true"),
+                                SetFact(key: "heard_radio_lullaby", value: "true"),
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_courier",
+                            next_node: Some("r_courier"),
+                            conditions: [RequireBackground(Courier)],
+                            effects: [
+                                SetFact(key: "met_watchman", value: "true"),
+                                SetFact(key: "heard_radio_lullaby", value: "true"),
+                                RecordPlaystyle(axis: Stealth, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_whistle",
+                            next_node: Some("r_whistle"),
+                            effects: [
+                                SetFact(key: "met_watchman", value: "true"),
+                                SetFact(key: "heard_radio_lullaby", value: "true"),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_wall_hums",
+                            next_node: Some("r_wall_hums"),
+                            conditions: [RequireFact(key: "saw_market_wall", expected: "true")],
+                            effects: [
+                                SetFact(key: "met_watchman", value: "true"),
+                                SetFact(key: "heard_radio_lullaby", value: "true"),
+                                SetFact(key: "told_about_wall", value: "true"),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_default",
+                            next_node: Some("r_default"),
+                            effects: [
+                                SetFact(key: "met_watchman", value: "true"),
+                                SetFact(key: "heard_radio_lullaby", value: "true"),
+                            ],
+                        ),
+                    ],
+                ),
+                "r_scavenger": (
+                    id: "r_scavenger",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_scavenger",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_song",
+                            next_node: Some("song"),
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_leave",
+                            next_node: Some("siren"),
+                        ),
+                    ],
+                ),
+                "r_medic": (
+                    id: "r_medic",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_medic",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_song",
+                            next_node: Some("song"),
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_leave",
+                            next_node: Some("siren"),
+                        ),
+                    ],
+                ),
+                "r_courier": (
+                    id: "r_courier",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_courier",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_song",
+                            next_node: Some("song"),
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_leave",
+                            next_node: Some("siren"),
+                        ),
+                    ],
+                ),
+                "r_whistle": (
+                    id: "r_whistle",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_whistle",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_song",
+                            next_node: Some("song"),
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_leave",
+                            next_node: Some("siren"),
+                        ),
+                    ],
+                ),
+                "r_wall_hums": (
+                    id: "r_wall_hums",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_wall_hums",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_song",
+                            next_node: Some("song"),
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_leave",
+                            next_node: Some("siren"),
+                        ),
+                    ],
+                ),
+                "r_default": (
+                    id: "r_default",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_default",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_song",
+                            next_node: Some("song"),
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_leave",
+                            next_node: Some("siren"),
+                        ),
+                    ],
+                ),
+                "song": (
+                    id: "song",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_song",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_turn_down",
+                            next_node: Some("siren"),
+                        ),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_siren",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_what_do_i_do",
+                            next_node: Some("route"),
+                        ),
+                        (
+                            label_key: "dlg.watchman.opt_what_do_you_do",
+                            next_node: Some("stay"),
+                        ),
+                    ],
+                ),
+                "route": (
+                    id: "route",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_route",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_route_ok",
+                            next_node: None,
+                            effects: [
+                                AdvanceBeat(RiftOpens),
+                            ],
+                        ),
+                    ],
+                ),
+                "stay": (
+                    id: "stay",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.reply_stay",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_stay_ok",
+                            next_node: None,
+                            effects: [
+                                AdvanceBeat(RiftOpens),
+                            ],
+                        ),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.watchman.name",
+                    text_key: "dlg.watchman.again",
+                    options: [
+                        (
+                            label_key: "dlg.watchman.opt_again",
+                            next_node: None,
+                            effects: [
+                                AdvanceBeat(RiftOpens),
+                            ],
+                        ),
+                    ],
+                ),
+            },
+        ),
+        "tailor_captain_arrival": (
+            id: "tailor_captain_arrival",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.greeting",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_ask_rift",
+                            next_node: Some("r_rift"),
+                            effects: [
+                                SetFact(key: "asked_about_rift", value: "true"),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_scavenger_salvage",
+                            next_node: Some("r_scavenger"),
+                            conditions: [RequireBackground(Scavenger)],
+                            effects: [
+                                RecordPlaystyle(axis: Trapcraft, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_medic_glove",
+                            next_node: Some("r_medic"),
+                            conditions: [RequireBackground(Medic)],
+                            effects: [
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_courier_corners",
+                            next_node: Some("r_courier"),
+                            conditions: [RequireBackground(Courier)],
+                            effects: [
+                                RecordPlaystyle(axis: Stealth, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_lie_unhurt",
+                            next_node: Some("r_lie"),
+                            conditions: [ForbidFlaw("price_debtor")],
+                            effects: [
+                                SetFact(key: "lied_to_tailor", value: "true"),
+                                RecordPlaystyle(axis: Deception, delta: 3),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_killed_stalker",
+                            next_node: Some("r_killed"),
+                            conditions: [RequireFact(key: "killed_stalker", expected: "true")],
+                            effects: [
+                                RecordPlaystyle(axis: Trapcraft, delta: 2),
+                            ],
+                        ),
+                    ],
+                ),
+                "r_rift": (
+                    id: "r_rift",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_rift",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_what_now",
+                            next_node: Some("order"),
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_people",
+                            next_node: Some("people"),
+                            effects: [
+                                SetFact(key: "asked_about_people", value: "true"),
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                    ],
+                ),
+                "r_scavenger": (
+                    id: "r_scavenger",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_scavenger",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_what_now",
+                            next_node: Some("order"),
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_people",
+                            next_node: Some("people"),
+                            effects: [
+                                SetFact(key: "asked_about_people", value: "true"),
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                    ],
+                ),
+                "r_medic": (
+                    id: "r_medic",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_medic",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_what_now",
+                            next_node: Some("order"),
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_people",
+                            next_node: Some("people"),
+                            effects: [
+                                SetFact(key: "asked_about_people", value: "true"),
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                    ],
+                ),
+                "r_courier": (
+                    id: "r_courier",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_courier",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_what_now",
+                            next_node: Some("order"),
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_people",
+                            next_node: Some("people"),
+                            effects: [
+                                SetFact(key: "asked_about_people", value: "true"),
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                    ],
+                ),
+                "r_lie": (
+                    id: "r_lie",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_lie",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_what_now",
+                            next_node: Some("order"),
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_people",
+                            next_node: Some("people"),
+                            effects: [
+                                SetFact(key: "asked_about_people", value: "true"),
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                    ],
+                ),
+                "r_killed": (
+                    id: "r_killed",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_killed",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_what_now",
+                            next_node: Some("order"),
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_people",
+                            next_node: Some("people"),
+                            effects: [
+                                SetFact(key: "asked_about_people", value: "true"),
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                    ],
+                ),
+                "people": (
+                    id: "people",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_people",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_and_me",
+                            next_node: Some("order"),
+                        ),
+                    ],
+                ),
+                "order": (
+                    id: "order",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_order",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_accept_quarantine",
+                            next_node: Some("bye"),
+                        ),
+                        (
+                            label_key: "dlg.tailor.opt_refuse",
+                            next_node: Some("refuse"),
+                        ),
+                    ],
+                ),
+                "bye": (
+                    id: "bye",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_bye",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_bye_ok",
+                            next_node: None,
+                            effects: [
+                                SetFact(key: "met_tailors", value: "true"),
+                                AdvanceBeat(QuarantineContagion),
+                            ],
+                        ),
+                    ],
+                ),
+                "refuse": (
+                    id: "refuse",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.reply_refuse",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_refuse_ok",
+                            next_node: None,
+                            effects: [
+                                SetFact(key: "met_tailors", value: "true"),
+                                AdvanceBeat(QuarantineContagion),
+                            ],
+                        ),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.tailor_captain.name",
+                    text_key: "dlg.tailor.again",
+                    options: [
+                        (
+                            label_key: "dlg.tailor.opt_again",
+                            next_node: None,
+                        ),
+                    ],
+                ),
+            },
+        ),
+        "tailor_heavy_banter": (
+            id: "tailor_heavy_banter",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.tailor_heavy.name",
+                    text_key: "dlg.heavy.greeting",
+                    options: [
+                        (
+                            label_key: "dlg.heavy.opt_thread",
+                            next_node: Some("thread"),
+                        ),
+                        (
+                            label_key: "dlg.heavy.opt_shears",
+                            next_node: Some("shears"),
+                        ),
+                    ],
+                ),
+                "thread": (
+                    id: "thread",
+                    speaker_key: "npc.tailor_heavy.name",
+                    text_key: "dlg.heavy.reply_thread",
+                    options: [
+                        (
+                            label_key: "dlg.heavy.opt_nod",
+                            next_node: None,
+                        ),
+                    ],
+                ),
+                "shears": (
+                    id: "shears",
+                    speaker_key: "npc.tailor_heavy.name",
+                    text_key: "dlg.heavy.reply_shears",
+                    options: [
+                        (
+                            label_key: "dlg.heavy.opt_nod",
+                            next_node: None,
+                        ),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.tailor_heavy.name",
+                    text_key: "dlg.heavy.again",
+                    options: [
+                        (
+                            label_key: "dlg.heavy.opt_again",
+                            next_node: None,
+                        ),
+                    ],
+                ),
+            },
+        ),
+        "quarantine_medic_exam": (
+            id: "quarantine_medic_exam",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.greeting",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_medic_consult",
+                            next_node: Some("r_medic"),
+                            conditions: [RequireBackground(Medic)],
+                            effects: [
+                                RecordPlaystyle(axis: Protection, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_courier_run",
+                            next_node: Some("r_courier"),
+                            conditions: [RequireBackground(Courier)],
+                            effects: [
+                                RecordPlaystyle(axis: Stealth, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_scavenger_boots",
+                            next_node: Some("r_scavenger"),
+                            conditions: [RequireBackground(Scavenger)],
+                            effects: [
+                                RecordPlaystyle(axis: Trapcraft, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_steady",
+                            next_node: Some("r_steady"),
+                            effects: [
+                                RecordPlaystyle(axis: Sacrifice, delta: 2),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_come_back",
+                            next_node: Some("r_come_back"),
+                        ),
+                    ],
+                ),
+                "r_medic": (
+                    id: "r_medic",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_medic",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_kar_velen",
+                            next_node: Some("kar_velen"),
+                            effects: [
+                                SetFact(key: "asked_kar_velen", value: "true"),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_how_long",
+                            next_node: Some("how_long"),
+                        ),
+                    ],
+                ),
+                "r_courier": (
+                    id: "r_courier",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_courier",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_kar_velen",
+                            next_node: Some("kar_velen"),
+                            effects: [
+                                SetFact(key: "asked_kar_velen", value: "true"),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_how_long",
+                            next_node: Some("how_long"),
+                        ),
+                    ],
+                ),
+                "r_scavenger": (
+                    id: "r_scavenger",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_scavenger",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_kar_velen",
+                            next_node: Some("kar_velen"),
+                            effects: [
+                                SetFact(key: "asked_kar_velen", value: "true"),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_how_long",
+                            next_node: Some("how_long"),
+                        ),
+                    ],
+                ),
+                "r_steady": (
+                    id: "r_steady",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_steady",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_kar_velen",
+                            next_node: Some("kar_velen"),
+                            effects: [
+                                SetFact(key: "asked_kar_velen", value: "true"),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_how_long",
+                            next_node: Some("how_long"),
+                        ),
+                    ],
+                ),
+                "r_come_back": (
+                    id: "r_come_back",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_come_back",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_kar_velen",
+                            next_node: Some("kar_velen"),
+                            effects: [
+                                SetFact(key: "asked_kar_velen", value: "true"),
+                            ],
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_how_long",
+                            next_node: Some("how_long"),
+                        ),
+                    ],
+                ),
+                "kar_velen": (
+                    id: "kar_velen",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_kar_velen",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_and_now",
+                            next_node: Some("collapse"),
+                        ),
+                    ],
+                ),
+                "how_long": (
+                    id: "how_long",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_how_long",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_and_now",
+                            next_node: Some("collapse"),
+                        ),
+                    ],
+                ),
+                "collapse": (
+                    id: "collapse",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_collapse",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_own_feet",
+                            next_node: Some("farewell"),
+                        ),
+                        (
+                            label_key: "dlg.medic.opt_others",
+                            next_node: Some("farewell_others"),
+                            effects: [
+                                SetFact(key: "asked_for_others", value: "true"),
+                                RecordPlaystyle(axis: Protection, delta: 3),
+                            ],
+                        ),
+                    ],
+                ),
+                "farewell": (
+                    id: "farewell",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_farewell",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_thanks",
+                            next_node: None,
+                            effects: [
+                                SetFact(key: "contagion_diagnosed", value: "true"),
+                                SetFact(key: "ready_for_abyss", value: "true"),
+                                AdvanceBeat(AbyssThreshold),
+                            ],
+                        ),
+                    ],
+                ),
+                "farewell_others": (
+                    id: "farewell_others",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.reply_farewell_others",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_good_enough",
+                            next_node: None,
+                            effects: [
+                                SetFact(key: "contagion_diagnosed", value: "true"),
+                                SetFact(key: "ready_for_abyss", value: "true"),
+                                AdvanceBeat(AbyssThreshold),
+                            ],
+                        ),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.quarantine_medic.name",
+                    text_key: "dlg.medic.again",
+                    options: [
+                        (
+                            label_key: "dlg.medic.opt_again",
+                            next_node: None,
+                        ),
+                    ],
+                ),
+            },
+        ),
+    },
+)

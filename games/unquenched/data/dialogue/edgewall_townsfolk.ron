@@ -1,0 +1,2622 @@
+// People of the city and its villages. Small talk only: nothing here moves the story.
+// Node "siren" replaces everything else once the siren has sounded.
+(
+    trees: {
+        "town_trader_bellfolk": (
+            id: "town_trader_bellfolk",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_trader_bellfolk.name",
+                    text_key: "dlg.town_trader_bellfolk.greeting",
+                    options: [
+                        (label_key: "dlg.town_trader_bellfolk.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_trader_bellfolk.name",
+                    text_key: "dlg.town_trader_bellfolk.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_trader_bellfolk.name",
+                    text_key: "dlg.town_trader_bellfolk.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_trader_bellfolk.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_trader_hush": (
+            id: "town_trader_hush",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_trader_hush.name",
+                    text_key: "dlg.town_trader_hush.greeting",
+                    options: [
+                        (label_key: "dlg.town_trader_hush.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_trader_hush.name",
+                    text_key: "dlg.town_trader_hush.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_trader_hush.name",
+                    text_key: "dlg.town_trader_hush.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_trader_hush.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_trader_embankment": (
+            id: "town_trader_embankment",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_trader_embankment.name",
+                    text_key: "dlg.town_trader_embankment.greeting",
+                    options: [
+                        (label_key: "dlg.town_trader_embankment.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_trader_embankment.name",
+                    text_key: "dlg.town_trader_embankment.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_trader_embankment.name",
+                    text_key: "dlg.town_trader_embankment.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_trader_embankment.name",
+                    text_key: "dlg.town.siren_3",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_trader_ashfield": (
+            id: "town_trader_ashfield",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_trader_ashfield.name",
+                    text_key: "dlg.town_trader_ashfield.greeting",
+                    options: [
+                        (label_key: "dlg.town_trader_ashfield.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_trader_ashfield.name",
+                    text_key: "dlg.town_trader_ashfield.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_trader_ashfield.name",
+                    text_key: "dlg.town_trader_ashfield.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_trader_ashfield.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_tram_driver": (
+            id: "town_tram_driver",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_tram_driver.name",
+                    text_key: "dlg.town_tram_driver.greeting",
+                    options: [
+                        (label_key: "dlg.town_tram_driver.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_tram_driver.name",
+                    text_key: "dlg.town_tram_driver.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_tram_driver.name",
+                    text_key: "dlg.town_tram_driver.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_tram_driver.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_hatch_kid": (
+            id: "town_hatch_kid",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_hatch_kid.name",
+                    text_key: "dlg.town_hatch_kid.greeting",
+                    options: [
+                        (label_key: "dlg.town_hatch_kid.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town_hatch_kid.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_hatch_kid.name",
+                    text_key: "dlg.town_hatch_kid.a1",
+                    options: [
+                        (label_key: "dlg.town_hatch_kid.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "a2": (
+                    id: "a2",
+                    speaker_key: "npc.town_hatch_kid.name",
+                    text_key: "dlg.town_hatch_kid.a2",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_hatch_kid.name",
+                    text_key: "dlg.town_hatch_kid.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_hatch_kid.name",
+                    text_key: "dlg.town.siren_3",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_pigeon_man": (
+            id: "town_pigeon_man",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_pigeon_man.name",
+                    text_key: "dlg.town_pigeon_man.greeting",
+                    options: [
+                        (label_key: "dlg.town_pigeon_man.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_pigeon_man.name",
+                    text_key: "dlg.town_pigeon_man.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_pigeon_man.name",
+                    text_key: "dlg.town_pigeon_man.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_pigeon_man.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_metro_keeper": (
+            id: "town_metro_keeper",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_metro_keeper.name",
+                    text_key: "dlg.town_metro_keeper.greeting",
+                    options: [
+                        (label_key: "dlg.town_metro_keeper.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_metro_keeper.name",
+                    text_key: "dlg.town_metro_keeper.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_metro_keeper.name",
+                    text_key: "dlg.town_metro_keeper.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_metro_keeper.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_laundry_woman": (
+            id: "town_laundry_woman",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_laundry_woman.name",
+                    text_key: "dlg.town_laundry_woman.greeting",
+                    options: [
+                        (label_key: "dlg.town_laundry_woman.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_laundry_woman.name",
+                    text_key: "dlg.town_laundry_woman.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_laundry_woman.name",
+                    text_key: "dlg.town_laundry_woman.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_laundry_woman.name",
+                    text_key: "dlg.town.siren_3",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_nurse": (
+            id: "town_nurse",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_nurse.name",
+                    text_key: "dlg.town_nurse.greeting",
+                    options: [
+                        (label_key: "dlg.town_nurse.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_nurse.name",
+                    text_key: "dlg.town_nurse.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_nurse.name",
+                    text_key: "dlg.town_nurse.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_nurse.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_school_kid": (
+            id: "town_school_kid",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_school_kid.name",
+                    text_key: "dlg.town_school_kid.greeting",
+                    options: [
+                        (label_key: "dlg.town_school_kid.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_school_kid.name",
+                    text_key: "dlg.town_school_kid.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_school_kid.name",
+                    text_key: "dlg.town_school_kid.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_school_kid.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_wallside_guard": (
+            id: "town_wallside_guard",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_wallside_guard.name",
+                    text_key: "dlg.town_wallside_guard.greeting",
+                    options: [
+                        (label_key: "dlg.town_wallside_guard.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_wallside_guard.name",
+                    text_key: "dlg.town_wallside_guard.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_wallside_guard.name",
+                    text_key: "dlg.town_wallside_guard.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_wallside_guard.name",
+                    text_key: "dlg.town.siren_3",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_depot_worker": (
+            id: "town_depot_worker",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_depot_worker.name",
+                    text_key: "dlg.town_depot_worker.greeting",
+                    options: [
+                        (label_key: "dlg.town_depot_worker.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_depot_worker.name",
+                    text_key: "dlg.town_depot_worker.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_depot_worker.name",
+                    text_key: "dlg.town_depot_worker.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_depot_worker.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_tower_kid": (
+            id: "town_tower_kid",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_tower_kid.name",
+                    text_key: "dlg.town_tower_kid.greeting",
+                    options: [
+                        (label_key: "dlg.town_tower_kid.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_tower_kid.name",
+                    text_key: "dlg.town_tower_kid.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_tower_kid.name",
+                    text_key: "dlg.town_tower_kid.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_tower_kid.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_fisherman": (
+            id: "town_fisherman",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_fisherman.name",
+                    text_key: "dlg.town_fisherman.greeting",
+                    options: [
+                        (label_key: "dlg.town_fisherman.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_fisherman.name",
+                    text_key: "dlg.town_fisherman.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_fisherman.name",
+                    text_key: "dlg.town_fisherman.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_fisherman.name",
+                    text_key: "dlg.town.siren_3",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_guard_west": (
+            id: "town_guard_west",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_guard_west.name",
+                    text_key: "dlg.town_guard_west.greeting",
+                    options: [
+                        (label_key: "dlg.town_guard_west.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_guard_west.name",
+                    text_key: "dlg.town_guard_west.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_guard_west.name",
+                    text_key: "dlg.town_guard_west.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_guard_west.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_guard_east": (
+            id: "town_guard_east",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_guard_east.name",
+                    text_key: "dlg.town_guard_east.greeting",
+                    options: [
+                        (label_key: "dlg.town_guard_east.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_guard_east.name",
+                    text_key: "dlg.town_guard_east.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_guard_east.name",
+                    text_key: "dlg.town_guard_east.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_guard_east.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_guard_south": (
+            id: "town_guard_south",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_guard_south.name",
+                    text_key: "dlg.town_guard_south.greeting",
+                    options: [
+                        (label_key: "dlg.town_guard_south.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_guard_south.name",
+                    text_key: "dlg.town_guard_south.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_guard_south.name",
+                    text_key: "dlg.town_guard_south.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_guard_south.name",
+                    text_key: "dlg.town.siren_3",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_bellfolk_ringer": (
+            id: "town_bellfolk_ringer",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_bellfolk_ringer.name",
+                    text_key: "dlg.town_bellfolk_ringer.greeting",
+                    options: [
+                        (label_key: "dlg.town_bellfolk_ringer.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_bellfolk_ringer.name",
+                    text_key: "dlg.town_bellfolk_ringer.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_bellfolk_ringer.name",
+                    text_key: "dlg.town_bellfolk_ringer.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_bellfolk_ringer.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_bellfolk_wife": (
+            id: "town_bellfolk_wife",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_bellfolk_wife.name",
+                    text_key: "dlg.town_bellfolk_wife.greeting",
+                    options: [
+                        (label_key: "dlg.town_bellfolk_wife.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_bellfolk_wife.name",
+                    text_key: "dlg.town_bellfolk_wife.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_bellfolk_wife.name",
+                    text_key: "dlg.town_bellfolk_wife.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_bellfolk_wife.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_hush_teacher": (
+            id: "town_hush_teacher",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_hush_teacher.name",
+                    text_key: "dlg.town_hush_teacher.greeting",
+                    options: [
+                        (label_key: "dlg.town_hush_teacher.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_hush_teacher.name",
+                    text_key: "dlg.town_hush_teacher.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_hush_teacher.name",
+                    text_key: "dlg.town_hush_teacher.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_hush_teacher.name",
+                    text_key: "dlg.town.siren_3",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_hush_boy": (
+            id: "town_hush_boy",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_hush_boy.name",
+                    text_key: "dlg.town_hush_boy.greeting",
+                    options: [
+                        (label_key: "dlg.town_hush_boy.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_hush_boy.name",
+                    text_key: "dlg.town_hush_boy.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_hush_boy.name",
+                    text_key: "dlg.town_hush_boy.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_hush_boy.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_embankment_conductor": (
+            id: "town_embankment_conductor",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_embankment_conductor.name",
+                    text_key: "dlg.town_embankment_conductor.greeting",
+                    options: [
+                        (label_key: "dlg.town_embankment_conductor.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_embankment_conductor.name",
+                    text_key: "dlg.town_embankment_conductor.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_embankment_conductor.name",
+                    text_key: "dlg.town_embankment_conductor.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_embankment_conductor.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_embankment_grandma": (
+            id: "town_embankment_grandma",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_embankment_grandma.name",
+                    text_key: "dlg.town_embankment_grandma.greeting",
+                    options: [
+                        (label_key: "dlg.town_embankment_grandma.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_embankment_grandma.name",
+                    text_key: "dlg.town_embankment_grandma.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_embankment_grandma.name",
+                    text_key: "dlg.town_embankment_grandma.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_embankment_grandma.name",
+                    text_key: "dlg.town.siren_3",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_ashfield_stoker": (
+            id: "town_ashfield_stoker",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_ashfield_stoker.name",
+                    text_key: "dlg.town_ashfield_stoker.greeting",
+                    options: [
+                        (label_key: "dlg.town_ashfield_stoker.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_ashfield_stoker.name",
+                    text_key: "dlg.town_ashfield_stoker.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_ashfield_stoker.name",
+                    text_key: "dlg.town_ashfield_stoker.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_ashfield_stoker.name",
+                    text_key: "dlg.town.siren_1",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_ashfield_gardener": (
+            id: "town_ashfield_gardener",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_ashfield_gardener.name",
+                    text_key: "dlg.town_ashfield_gardener.greeting",
+                    options: [
+                        (label_key: "dlg.town_ashfield_gardener.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_ashfield_gardener.name",
+                    text_key: "dlg.town_ashfield_gardener.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_ashfield_gardener.name",
+                    text_key: "dlg.town_ashfield_gardener.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_ashfield_gardener.name",
+                    text_key: "dlg.town.siren_2",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_friend": (
+            id: "town_cafe_friend",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_friend.name",
+                    text_key: "dlg.town_cafe_friend.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_friend.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town_cafe_friend.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_friend.name",
+                    text_key: "dlg.town_cafe_friend.a1",
+                    options: [
+                        (label_key: "dlg.town_cafe_friend.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "a2": (
+                    id: "a2",
+                    speaker_key: "npc.town_cafe_friend.name",
+                    text_key: "dlg.town_cafe_friend.a2",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_friend.name",
+                    text_key: "dlg.town_cafe_friend.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_friend.name",
+                    text_key: "dlg.town_cafe_friend.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_barista": (
+            id: "town_cafe_barista",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_barista.name",
+                    text_key: "dlg.town_cafe_barista.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_barista.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town_cafe_barista.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_barista.name",
+                    text_key: "dlg.town_cafe_barista.a1",
+                    options: [
+                        (label_key: "dlg.town_cafe_barista.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "a2": (
+                    id: "a2",
+                    speaker_key: "npc.town_cafe_barista.name",
+                    text_key: "dlg.town_cafe_barista.a2",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_barista.name",
+                    text_key: "dlg.town_cafe_barista.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_barista.name",
+                    text_key: "dlg.town_cafe_barista.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_chess_a": (
+            id: "town_cafe_chess_a",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_chess_a.name",
+                    text_key: "dlg.town_cafe_chess_a.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_chess_a.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_chess_a.name",
+                    text_key: "dlg.town_cafe_chess_a.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_chess_a.name",
+                    text_key: "dlg.town_cafe_chess_a.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_chess_a.name",
+                    text_key: "dlg.town_cafe_chess_a.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_chess_b": (
+            id: "town_cafe_chess_b",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_chess_b.name",
+                    text_key: "dlg.town_cafe_chess_b.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_chess_b.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_chess_b.name",
+                    text_key: "dlg.town_cafe_chess_b.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_chess_b.name",
+                    text_key: "dlg.town_cafe_chess_b.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_chess_b.name",
+                    text_key: "dlg.town_cafe_chess_b.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_student": (
+            id: "town_cafe_student",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_student.name",
+                    text_key: "dlg.town_cafe_student.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_student.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_student.name",
+                    text_key: "dlg.town_cafe_student.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_student.name",
+                    text_key: "dlg.town_cafe_student.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_student.name",
+                    text_key: "dlg.town_cafe_student.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_aunt": (
+            id: "town_cafe_aunt",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_aunt.name",
+                    text_key: "dlg.town_cafe_aunt.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_aunt.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_aunt.name",
+                    text_key: "dlg.town_cafe_aunt.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_aunt.name",
+                    text_key: "dlg.town_cafe_aunt.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_aunt.name",
+                    text_key: "dlg.town_cafe_aunt.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_date_a": (
+            id: "town_cafe_date_a",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_date_a.name",
+                    text_key: "dlg.town_cafe_date_a.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_date_a.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_date_a.name",
+                    text_key: "dlg.town_cafe_date_a.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_date_a.name",
+                    text_key: "dlg.town_cafe_date_a.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_date_a.name",
+                    text_key: "dlg.town_cafe_date_a.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_date_b": (
+            id: "town_cafe_date_b",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_date_b.name",
+                    text_key: "dlg.town_cafe_date_b.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_date_b.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_date_b.name",
+                    text_key: "dlg.town_cafe_date_b.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_date_b.name",
+                    text_key: "dlg.town_cafe_date_b.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_date_b.name",
+                    text_key: "dlg.town_cafe_date_b.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_soup_guard": (
+            id: "town_cafe_soup_guard",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_soup_guard.name",
+                    text_key: "dlg.town_cafe_soup_guard.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_soup_guard.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_soup_guard.name",
+                    text_key: "dlg.town_cafe_soup_guard.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_soup_guard.name",
+                    text_key: "dlg.town_cafe_soup_guard.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_soup_guard.name",
+                    text_key: "dlg.town_cafe_soup_guard.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_off_driver": (
+            id: "town_cafe_off_driver",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_off_driver.name",
+                    text_key: "dlg.town_cafe_off_driver.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_off_driver.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_off_driver.name",
+                    text_key: "dlg.town_cafe_off_driver.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_off_driver.name",
+                    text_key: "dlg.town_cafe_off_driver.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_off_driver.name",
+                    text_key: "dlg.town_cafe_off_driver.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_paper_man": (
+            id: "town_cafe_paper_man",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_paper_man.name",
+                    text_key: "dlg.town_cafe_paper_man.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_paper_man.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_paper_man.name",
+                    text_key: "dlg.town_cafe_paper_man.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_paper_man.name",
+                    text_key: "dlg.town_cafe_paper_man.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_paper_man.name",
+                    text_key: "dlg.town_cafe_paper_man.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_terrace_a": (
+            id: "town_cafe_terrace_a",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_terrace_a.name",
+                    text_key: "dlg.town_cafe_terrace_a.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_terrace_a.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_terrace_a.name",
+                    text_key: "dlg.town_cafe_terrace_a.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_terrace_a.name",
+                    text_key: "dlg.town_cafe_terrace_a.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_terrace_a.name",
+                    text_key: "dlg.town_cafe_terrace_a.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_terrace_b": (
+            id: "town_cafe_terrace_b",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_terrace_b.name",
+                    text_key: "dlg.town_cafe_terrace_b.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_terrace_b.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_terrace_b.name",
+                    text_key: "dlg.town_cafe_terrace_b.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_terrace_b.name",
+                    text_key: "dlg.town_cafe_terrace_b.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_terrace_b.name",
+                    text_key: "dlg.town_cafe_terrace_b.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_terrace_c": (
+            id: "town_cafe_terrace_c",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_terrace_c.name",
+                    text_key: "dlg.town_cafe_terrace_c.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_terrace_c.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_terrace_c.name",
+                    text_key: "dlg.town_cafe_terrace_c.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_terrace_c.name",
+                    text_key: "dlg.town_cafe_terrace_c.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_terrace_c.name",
+                    text_key: "dlg.town_cafe_terrace_c.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_queue_a": (
+            id: "town_cafe_queue_a",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_queue_a.name",
+                    text_key: "dlg.town_cafe_queue_a.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_queue_a.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_queue_a.name",
+                    text_key: "dlg.town_cafe_queue_a.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_queue_a.name",
+                    text_key: "dlg.town_cafe_queue_a.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_queue_a.name",
+                    text_key: "dlg.town_cafe_queue_a.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_queue_b": (
+            id: "town_cafe_queue_b",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_queue_b.name",
+                    text_key: "dlg.town_cafe_queue_b.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_queue_b.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_queue_b.name",
+                    text_key: "dlg.town_cafe_queue_b.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_queue_b.name",
+                    text_key: "dlg.town_cafe_queue_b.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_queue_b.name",
+                    text_key: "dlg.town_cafe_queue_b.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_cafe_sweeper": (
+            id: "town_cafe_sweeper",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_cafe_sweeper.name",
+                    text_key: "dlg.town_cafe_sweeper.greeting",
+                    options: [
+                        (label_key: "dlg.town_cafe_sweeper.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_cafe_sweeper.name",
+                    text_key: "dlg.town_cafe_sweeper.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_cafe_sweeper.name",
+                    text_key: "dlg.town_cafe_sweeper.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_cafe_sweeper.name",
+                    text_key: "dlg.town_cafe_sweeper.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_walk_shopper": (
+            id: "town_walk_shopper",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_walk_shopper.name",
+                    text_key: "dlg.town_walk_shopper.greeting",
+                    options: [
+                        (label_key: "dlg.town_walk_shopper.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_walk_shopper.name",
+                    text_key: "dlg.town_walk_shopper.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_walk_shopper.name",
+                    text_key: "dlg.town_walk_shopper.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_walk_shopper.name",
+                    text_key: "dlg.town_walk_shopper.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_walk_late": (
+            id: "town_walk_late",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_walk_late.name",
+                    text_key: "dlg.town_walk_late.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_walk_late.name",
+                    text_key: "dlg.town_walk_late.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_walk_late.name",
+                    text_key: "dlg.town_walk_late.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_walk_kid": (
+            id: "town_walk_kid",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_walk_kid.name",
+                    text_key: "dlg.town_walk_kid.greeting",
+                    options: [
+                        (label_key: "dlg.town_walk_kid.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_walk_kid.name",
+                    text_key: "dlg.town_walk_kid.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_walk_kid.name",
+                    text_key: "dlg.town_walk_kid.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_walk_kid.name",
+                    text_key: "dlg.town_walk_kid.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_walk_old": (
+            id: "town_walk_old",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_walk_old.name",
+                    text_key: "dlg.town_walk_old.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_walk_old.name",
+                    text_key: "dlg.town_walk_old.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_walk_old.name",
+                    text_key: "dlg.town_walk_old.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_walk_boxes": (
+            id: "town_walk_boxes",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_walk_boxes.name",
+                    text_key: "dlg.town_walk_boxes.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_walk_boxes.name",
+                    text_key: "dlg.town_walk_boxes.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_walk_boxes.name",
+                    text_key: "dlg.town_walk_boxes.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_walk_nurse": (
+            id: "town_walk_nurse",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_walk_nurse.name",
+                    text_key: "dlg.town_walk_nurse.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_walk_nurse.name",
+                    text_key: "dlg.town_walk_nurse.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_walk_nurse.name",
+                    text_key: "dlg.town_walk_nurse.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_walk_runner": (
+            id: "town_walk_runner",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_walk_runner.name",
+                    text_key: "dlg.town_walk_runner.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_walk_runner.name",
+                    text_key: "dlg.town_walk_runner.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_walk_runner.name",
+                    text_key: "dlg.town_walk_runner.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_tram_wait_a": (
+            id: "town_tram_wait_a",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_tram_wait_a.name",
+                    text_key: "dlg.town_tram_wait_a.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_tram_wait_a.name",
+                    text_key: "dlg.town_tram_wait_a.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_tram_wait_a.name",
+                    text_key: "dlg.town_tram_wait_a.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_tram_wait_b": (
+            id: "town_tram_wait_b",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_tram_wait_b.name",
+                    text_key: "dlg.town_tram_wait_b.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_tram_wait_b.name",
+                    text_key: "dlg.town_tram_wait_b.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_tram_wait_b.name",
+                    text_key: "dlg.town_tram_wait_b.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_queue_a": (
+            id: "town_queue_a",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_queue_a.name",
+                    text_key: "dlg.town_queue_a.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_queue_a.name",
+                    text_key: "dlg.town_queue_a.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_queue_a.name",
+                    text_key: "dlg.town_queue_a.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_queue_b": (
+            id: "town_queue_b",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_queue_b.name",
+                    text_key: "dlg.town_queue_b.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_queue_b.name",
+                    text_key: "dlg.town_queue_b.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_queue_b.name",
+                    text_key: "dlg.town_queue_b.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_chat_a": (
+            id: "town_chat_a",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_chat_a.name",
+                    text_key: "dlg.town_chat_a.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_chat_a.name",
+                    text_key: "dlg.town_chat_a.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_chat_a.name",
+                    text_key: "dlg.town_chat_a.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_chat_b": (
+            id: "town_chat_b",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_chat_b.name",
+                    text_key: "dlg.town_chat_b.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_chat_b.name",
+                    text_key: "dlg.town_chat_b.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_chat_b.name",
+                    text_key: "dlg.town_chat_b.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_sweeper": (
+            id: "town_sweeper",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_sweeper.name",
+                    text_key: "dlg.town_sweeper.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_sweeper.name",
+                    text_key: "dlg.town_sweeper.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_sweeper.name",
+                    text_key: "dlg.town_sweeper.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_square_guard": (
+            id: "town_square_guard",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_square_guard.name",
+                    text_key: "dlg.town_square_guard.greeting",
+                    options: [
+                        (label_key: "dlg.town_square_guard.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_square_guard.name",
+                    text_key: "dlg.town_square_guard.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_square_guard.name",
+                    text_key: "dlg.town_square_guard.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_square_guard.name",
+                    text_key: "dlg.town_square_guard.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_drag_a": (
+            id: "town_drag_a",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_drag_a.name",
+                    text_key: "dlg.town_drag_a.greeting",
+                    options: [
+                        (label_key: "dlg.town_drag_a.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_drag_a.name",
+                    text_key: "dlg.town_drag_a.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_drag_a.name",
+                    text_key: "dlg.town_drag_a.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_drag_a.name",
+                    text_key: "dlg.town_drag_a.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_drag_b": (
+            id: "town_drag_b",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_drag_b.name",
+                    text_key: "dlg.town_drag_b.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_drag_b.name",
+                    text_key: "dlg.town_drag_b.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_drag_b.name",
+                    text_key: "dlg.town_drag_b.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_tailor_needle": (
+            id: "town_tailor_needle",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_tailor_needle.name",
+                    text_key: "dlg.town_tailor_needle.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_tailor_needle.name",
+                    text_key: "dlg.town_tailor_needle.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "siren": (
+                    id: "siren",
+                    speaker_key: "npc.town_tailor_needle.name",
+                    text_key: "dlg.town_tailor_needle.siren",
+                    options: [
+                        (label_key: "dlg.town.go", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_flat_neighbour": (
+            id: "town_flat_neighbour",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_flat_neighbour.name",
+                    text_key: "dlg.town_flat_neighbour.greeting",
+                    options: [
+                        (label_key: "dlg.town_flat_neighbour.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town_flat_neighbour.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_flat_neighbour.name",
+                    text_key: "dlg.town_flat_neighbour.a1",
+                    options: [
+                        (label_key: "dlg.town_flat_neighbour.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "a2": (
+                    id: "a2",
+                    speaker_key: "npc.town_flat_neighbour.name",
+                    text_key: "dlg.town_flat_neighbour.a2",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_flat_neighbour.name",
+                    text_key: "dlg.town_flat_neighbour.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_camp_guard": (
+            id: "town_camp_guard",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_camp_guard.name",
+                    text_key: "dlg.town_camp_guard.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_camp_guard.name",
+                    text_key: "dlg.town_camp_guard.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_camp_cook": (
+            id: "town_camp_cook",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_camp_cook.name",
+                    text_key: "dlg.town_camp_cook.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_camp_cook.name",
+                    text_key: "dlg.town_camp_cook.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_stuck_van": (
+            id: "town_stuck_van",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_stuck_van.name",
+                    text_key: "dlg.town_stuck_van.greeting",
+                    options: [
+                        (label_key: "dlg.town_stuck_van.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_stuck_van.name",
+                    text_key: "dlg.town_stuck_van.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_stuck_van.name",
+                    text_key: "dlg.town_stuck_van.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_stuck_boy": (
+            id: "town_stuck_boy",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_stuck_boy.name",
+                    text_key: "dlg.town_stuck_boy.greeting",
+                    options: [
+                        (label_key: "dlg.town_stuck_boy.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town_stuck_boy.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_stuck_boy.name",
+                    text_key: "dlg.town_stuck_boy.a1",
+                    options: [
+                        (label_key: "dlg.town_stuck_boy.q2", next_node: Some("a2")),
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "a2": (
+                    id: "a2",
+                    speaker_key: "npc.town_stuck_boy.name",
+                    text_key: "dlg.town_stuck_boy.a2",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_stuck_boy.name",
+                    text_key: "dlg.town_stuck_boy.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_stuck_driver": (
+            id: "town_stuck_driver",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_stuck_driver.name",
+                    text_key: "dlg.town_stuck_driver.greeting",
+                    options: [
+                        (label_key: "dlg.town_stuck_driver.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_stuck_driver.name",
+                    text_key: "dlg.town_stuck_driver.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_stuck_driver.name",
+                    text_key: "dlg.town_stuck_driver.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_helped_van": (
+            id: "town_helped_van",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_helped_van.name",
+                    text_key: "dlg.town_helped_van.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_helped_van.name",
+                    text_key: "dlg.town_helped_van.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_helped_boy": (
+            id: "town_helped_boy",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_helped_boy.name",
+                    text_key: "dlg.town_helped_boy.greeting",
+                    options: [
+                        (label_key: "dlg.town_helped_boy.q1", next_node: Some("a1")),
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "a1": (
+                    id: "a1",
+                    speaker_key: "npc.town_helped_boy.name",
+                    text_key: "dlg.town_helped_boy.a1",
+                    options: [
+                        (label_key: "dlg.town.ok", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_helped_boy.name",
+                    text_key: "dlg.town_helped_boy.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+        "town_helped_driver": (
+            id: "town_helped_driver",
+            entry_node: "start",
+            repeat_node: Some("again"),
+            nodes: {
+                "start": (
+                    id: "start",
+                    speaker_key: "npc.town_helped_driver.name",
+                    text_key: "dlg.town_helped_driver.greeting",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+                "again": (
+                    id: "again",
+                    speaker_key: "npc.town_helped_driver.name",
+                    text_key: "dlg.town_helped_driver.again",
+                    options: [
+                        (label_key: "dlg.town.bye", next_node: None),
+                    ],
+                ),
+            },
+        ),
+    },
+)

@@ -206,7 +206,7 @@ pub enum MonsterIntel {
     Stalker = 3,
     Deceiver = 4,
     Warlord = 5,
-    Sovereign = 6,
+    Overlord = 6,
     TheNameless = 7,
 }
 
@@ -240,7 +240,7 @@ impl HumanRank {
 #[repr(u8)]
 pub enum GiftTier {
     Whisper = 1,
-    Echo = 2,
+    Murmur = 2,
     Voice = 3,
     Call = 4,
     Hymn = 5,
@@ -438,6 +438,60 @@ pub enum MusicState {
     Chase,
     Relief,
     Death,
+    /// Murmur, cups and a small radio in a café.
+    Cafe,
+    /// An ordinary street by day: birds, a far tram, people.
+    Street,
+    /// Almost nothing, right before something terrible.
+    Hush,
+    /// A crowd running and shouting.
+    Panic,
+}
+
+/// The part of the prologue that is playing, as music. Each slot may have its own track.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MusicSlot {
+    Cafe,
+    SmallOne,
+    Rift,
+    Run,
+    Hide,
+    SafeRoom,
+    Trap,
+    Chase,
+    Tailors,
+    Threshold,
+}
+
+impl MusicSlot {
+    pub const ALL: [MusicSlot; 10] = [
+        MusicSlot::Cafe,
+        MusicSlot::SmallOne,
+        MusicSlot::Rift,
+        MusicSlot::Run,
+        MusicSlot::Hide,
+        MusicSlot::SafeRoom,
+        MusicSlot::Trap,
+        MusicSlot::Chase,
+        MusicSlot::Tailors,
+        MusicSlot::Threshold,
+    ];
+
+    /// Name of the track without its ending, such as `01_cafe`.
+    pub fn file_stem(self) -> &'static str {
+        match self {
+            MusicSlot::Cafe => "01_cafe",
+            MusicSlot::SmallOne => "02_small_one",
+            MusicSlot::Rift => "03_rift",
+            MusicSlot::Run => "04_run",
+            MusicSlot::Hide => "05_hide",
+            MusicSlot::SafeRoom => "06_safe_room",
+            MusicSlot::Trap => "07_trap",
+            MusicSlot::Chase => "08_chase",
+            MusicSlot::Tailors => "09_tailors",
+            MusicSlot::Threshold => "10_threshold",
+        }
+    }
 }
 
 /// Ground/prop surface material controlling footstep audio and flammability cues.
@@ -447,6 +501,89 @@ pub enum SurfaceKind {
     Wood,
     Oil,
     Puddle,
+}
+
+/// Something that just happened, for the camera and the effects. Never read by the simulation.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub enum VisualEventKind {
+    StrikeSwing,
+    StrikeHit,
+    Kill,
+    /// `from` is where the blow came from.
+    PlayerHurt {
+        from: Vec3,
+    },
+    BellThrown,
+    PickUp,
+    Pour,
+    Ignite,
+    DoorOpened,
+    DoorSlam,
+    DoorSmashed,
+    MonsterNoticed,
+    StalkerStep,
+    /// A key turned in a lock or a switch thrown.
+    TurnKey,
+    /// Something heavy shoved across the floor.
+    PushHeavy,
+    /// Somebody on the ground is helped up.
+    HelpUp,
+    /// Somebody says thank you; the position is that person's.
+    Thank,
+}
+
+/// One entry of `Stage1Session::visual_events`.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub struct VisualEvent {
+    /// Grows by one with every event, so a reader knows which ones are new.
+    pub seq: u32,
+    pub kind: VisualEventKind,
+    pub position: Vec3,
+    /// 0 to 1: how hard it should be felt.
+    pub strength: f32,
+}
+
+/// Something the player can carry in the prologue. There is no inventory screen.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ItemKind {
+    Key,
+    Fuse,
+    OilCan,
+    Cloth,
+    Bell,
+    Bandage,
+}
+
+/// What a person is doing with their body right now. The simulation sets it, animation shows it.
+#[derive(
+    Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash,
+)]
+pub enum Activity {
+    /// Standing or walking, whichever the speed says.
+    #[default]
+    Free,
+    /// Sitting on a chair, resting or eating.
+    Sit,
+    /// Sitting and lifting a cup now and then.
+    SitDrink,
+    /// Sitting and talking with the hands.
+    SitTalk,
+    /// Behind a counter: wiping, pouring.
+    Serve,
+    /// Standing and talking to somebody.
+    Chat,
+    /// Sweeping with a broom.
+    Sweep,
+    /// Frozen, looking at the danger.
+    Stare,
+    /// Running for their life, arms up at times.
+    Panic,
+    /// Crouched with the head covered.
+    Cower,
+    /// Aiming and firing or thrusting at a monster.
+    Fight,
+    /// Knocked down.
+    Down,
 }
 
 /// Run outcome state for a playable stage.
@@ -482,4 +619,165 @@ pub enum AudioCue {
     PlayerHit,
     RemnantStitch,
     GateOpen,
+    RadioLullaby,
+    SirenAlarm,
+    RiftTearOpen,
+    TailorStitch,
+    HeartbeatContagion,
+    DialogueClick,
+    /// Cups trembling on their saucers.
+    CupRattle,
+    /// A burning street or a big fire, about 2.6 s; repeat it every 2 s for a steady blaze.
+    FireRoar,
+    /// The player has done what a tutorial card asked. Played by the window, not the simulation.
+    TutorialDone,
+    /// Black bars of a cinematic moment sliding. Played by the window, not the simulation.
+    BarsWhoosh,
+    /// A foot on glazed tiles or lino.
+    FootstepTile,
+    /// A foot on sheet steel.
+    FootstepMetal,
+    /// Straps, buckles and tools knocking about on a running person.
+    GearRattle,
+    /// One tired breath out and in.
+    Breath,
+    DoorOpen,
+    DoorSlam,
+    PaperTurn,
+    /// A drop falling into water.
+    Drip,
+    FarThud,
+    FarScream,
+}
+
+/// Playable prologue background determining starting perk and dialogue choices.
+#[derive(
+    Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash,
+)]
+pub enum HeroBackground {
+    #[default]
+    Scavenger,
+    Medic,
+    Courier,
+}
+
+impl HeroBackground {
+    pub const ALL: [HeroBackground; 3] = [
+        HeroBackground::Scavenger,
+        HeroBackground::Medic,
+        HeroBackground::Courier,
+    ];
+
+    pub fn id_str(self) -> &'static str {
+        match self {
+            HeroBackground::Scavenger => "scavenger",
+            HeroBackground::Medic => "medic",
+            HeroBackground::Courier => "courier",
+        }
+    }
+
+    pub fn from_id_str(id: &str) -> Option<Self> {
+        match id.trim().to_ascii_lowercase().as_str() {
+            "scavenger" => Some(HeroBackground::Scavenger),
+            "medic" => Some(HeroBackground::Medic),
+            "courier" => Some(HeroBackground::Courier),
+            _ => None,
+        }
+    }
+
+    pub fn locale_name_key(self) -> &'static str {
+        match self {
+            HeroBackground::Scavenger => "bg.scavenger.name",
+            HeroBackground::Medic => "bg.medic.name",
+            HeroBackground::Courier => "bg.courier.name",
+        }
+    }
+
+    pub fn locale_desc_key(self) -> &'static str {
+        match self {
+            HeroBackground::Scavenger => "bg.scavenger.desc",
+            HeroBackground::Medic => "bg.medic.desc",
+            HeroBackground::Courier => "bg.courier.desc",
+        }
+    }
+}
+
+/// Six sequential narrative beats of the Edgewall Prologue (Stage 2).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PrologueBeat {
+    OrdinaryDay,
+    RiftOpens,
+    StalkerChase,
+    TailorsArrive,
+    QuarantineContagion,
+    AbyssThreshold,
+}
+
+impl PrologueBeat {
+    pub fn ordinal(self) -> u8 {
+        match self {
+            PrologueBeat::OrdinaryDay => 0,
+            PrologueBeat::RiftOpens => 1,
+            PrologueBeat::StalkerChase => 2,
+            PrologueBeat::TailorsArrive => 3,
+            PrologueBeat::QuarantineContagion => 4,
+            PrologueBeat::AbyssThreshold => 5,
+        }
+    }
+
+    pub fn locale_key(self) -> &'static str {
+        match self {
+            PrologueBeat::OrdinaryDay => "beat.ordinary_day",
+            PrologueBeat::RiftOpens => "beat.rift_opens",
+            PrologueBeat::StalkerChase => "beat.stalker_chase",
+            PrologueBeat::TailorsArrive => "beat.tailors_arrive",
+            PrologueBeat::QuarantineContagion => "beat.quarantine_contagion",
+            PrologueBeat::AbyssThreshold => "beat.abyss_threshold",
+        }
+    }
+}
+
+/// Named NPC archetypes appearing in Stage 2 Edgewall Prologue.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum NpcRole {
+    Watchman,
+    TailorCaptain,
+    TailorHeavy,
+    QuarantineMedic,
+}
+
+impl NpcRole {
+    pub fn default_mesh_asset(self) -> &'static str {
+        match self {
+            NpcRole::Watchman => "watchman",
+            NpcRole::TailorCaptain => "tailor_captain",
+            NpcRole::TailorHeavy => "tailor_heavy",
+            NpcRole::QuarantineMedic => "quarantine_medic",
+        }
+    }
+
+    pub fn locale_name_key(self) -> &'static str {
+        match self {
+            NpcRole::Watchman => "npc.watchman.name",
+            NpcRole::TailorCaptain => "npc.tailor_captain.name",
+            NpcRole::TailorHeavy => "npc.tailor_heavy.name",
+            NpcRole::QuarantineMedic => "npc.quarantine_medic.name",
+        }
+    }
+}
+
+/// Accessibility preferences gating flash intensity and camera shake.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AccessibilityConfig {
+    pub reduced_flash: bool,
+    pub screen_shake: bool,
+}
+
+impl Default for AccessibilityConfig {
+    fn default() -> Self {
+        Self {
+            reduced_flash: false,
+            screen_shake: true,
+        }
+    }
 }

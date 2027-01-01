@@ -16,6 +16,8 @@ members = [
     "crates/uc-audio",
     "crates/uc-ui",
     "crates/uc-sim",
+    "crates/uc-anim",
+    "crates/uc-narrative",
     "crates/uc-cli",
 ]
 
@@ -38,9 +40,11 @@ winit = "0.30"
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "0.4"
 png = "0.17"
+ab_glyph = "0.2"
 clap = { version = "4", features = ["derive"] }
 proptest = "1"
 kira = "0.9"
+gltf = { version = "1.4", default-features = false, features = ["utils", "names"] }
 
 uc-core = { path = "crates/uc-core" }
 uc-ecs = { path = "crates/uc-ecs" }
@@ -57,6 +61,13 @@ uc-loot = { path = "crates/uc-loot" }
 uc-audio = { path = "crates/uc-audio" }
 uc-ui = { path = "crates/uc-ui" }
 uc-sim = { path = "crates/uc-sim" }
+uc-anim = { path = "crates/uc-anim" }
+uc-narrative = { path = "crates/uc-narrative" }
+
+# Light optimization keeps a plain `cargo run` playable; short debug data makes rebuilds faster.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
 
 [profile.dev.package."*"]
 opt-level = 2

@@ -21,5 +21,7 @@ uc-loot.workspace = true
 uc-audio.workspace = true
 uc-ui.workspace = true
 uc-sim.workspace = true
+uc-anim.workspace = true
+uc-narrative.workspace = true
 ron.workspace = true
 proptest.workspace = true

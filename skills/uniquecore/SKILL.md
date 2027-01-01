@@ -25,6 +25,19 @@ cargo run -p uc-cli -- sim games/unquenched/worlds/phase0_greybox.ron --seed 42 
 
 # Capture offscreen Style A (Ink & Ember) PNGs + RenderMetrics JSON
 cargo run -p uc-cli -- render-shots games/unquenched/worlds/phase0_greybox.ron --out /tmp/uc_phase0_shots --width 960 --height 540
+cargo run -p uc-cli -- render-shots games/unquenched/worlds/stage2_edgewall_prologue.ron --out /tmp/uc_stage2_shots --width 960 --height 540 --with-hud
+
+# Run Stage 1 and Stage 2 autonomous bots
+cargo run -p uc-cli -- bot games/unquenched/worlds/stage1_proving_ground.ron --seed 42 --max-ticks 3600
+cargo run -p uc-cli -- prologue-bot games/unquenched/worlds/stage2_edgewall_prologue.ron --background scavenger --seed 42
+
+# Export/inspect glTF 2.0 `.glb` assets and run 8-preset A/B render pass benchmark
+cargo run -p uc-cli -- generate-assets --out /tmp/uc_stage2_assets
+cargo run -p uc-cli -- import-glb /tmp/uc_stage2_assets/tailor_captain.glb --expected-height 1.90
+cargo run -p uc-cli -- bench games/unquenched/worlds/stage2_edgewall_prologue.ron --camera rift_square --width 960 --height 540
+
+# Play Stage 2 Prologue interactively
+cargo run -p uc-cli -- play games/unquenched/worlds/stage2_edgewall_prologue.ron --prologue --background scavenger --seed 42
 ```
 
 ## Authoring Rules

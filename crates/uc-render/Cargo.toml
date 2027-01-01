@@ -12,10 +12,17 @@ uc-world.workspace = true
 uc-ui.workspace = true
 uc-sim.workspace = true
 uc-audio.workspace = true
+uc-anim.workspace = true
+uc-narrative.workspace = true
 wgpu.workspace = true
 winit.workspace = true
 bytemuck.workspace = true
 pollster.workspace = true
 png.workspace = true
+ab_glyph.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+
+# The version and features `winit` already uses: late mouse reading for Frame Warp.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_UI_Input", "Win32_UI_WindowsAndMessaging"] }

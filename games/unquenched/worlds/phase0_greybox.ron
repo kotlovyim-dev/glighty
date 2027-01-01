@@ -1,8 +1,10 @@
 (
     name: "phase0_edgewall_greybox",
+    theme: ModernCity,
     spawn_zone: ("entry_alley"),
     objective_zone: ("rift_courtyard"),
     player_spawn: (0.0, 0.0, 6.5),
+    player_mesh_asset: Some("hero"),
     zones: [
         (
             id: ("entry_alley"),

@@ -50,7 +50,7 @@
         name_key: "gift.stolen_voice.name",
         kind: Gift,
         min_rank: Spark,
-        gift_tier: Echo,
+        gift_tier: Murmur,
         stamina_cost: 22.0,
         cooldown_secs: 16.0,
         triggers: [ActiveCast],
@@ -96,7 +96,7 @@
         name_key: "gift.borrowed_death.name",
         kind: Gift,
         min_rank: Spark,
-        gift_tier: Echo,
+        gift_tier: Murmur,
         stamina_cost: 0.0,
         cooldown_secs: 45.0,
         triggers: [OnLethalHit],
@@ -115,8 +115,8 @@
     ),
     // 5 Base Prices (Flaws)
     (
-        id: ("price_truthbound"),
-        name_key: "price.truthbound.name",
+        id: ("price_debtor"),
+        name_key: "price.debtor.name",
         kind: Price,
         min_rank: Spark,
         gift_tier: Whisper,

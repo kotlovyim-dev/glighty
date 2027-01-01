@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use uc_core::{
-    AlertState, EntityId, MonsterIntel, MonsterKind, Quat, RemnantSlot, RiftCategory, RunSeed,
-    Vec3, WorldId,
+    AlertState, EntityId, KillMethod, MonsterIntel, MonsterKind, NpcRole, Quat, RemnantSlot,
+    RiftCategory, RunSeed, Vec3, WorldId,
 };
 
 /// 3D spatial transform (right-handed Y-up, meters).
@@ -67,11 +67,15 @@ pub struct PlayerState {
     pub observing_target: Option<EntityId>,
     #[serde(default)]
     pub strike_cooldown: f32,
+    /// Anything but `Free` pins the player to a pose, for example at a café table.
+    #[serde(default)]
+    pub activity: uc_core::Activity,
 }
 
 impl Default for PlayerState {
     fn default() -> Self {
         Self {
+            activity: uc_core::Activity::Free,
             stamina: 100.0,
             max_stamina: 100.0,
             crouching: false,
@@ -87,6 +91,43 @@ impl Default for PlayerState {
             strike_cooldown: 0.0,
         }
     }
+}
+
+/// Full wind-up of a Drone's swing in seconds. `MonsterBrain::attack_windup` counts down from it.
+pub const DRONE_ATTACK_WINDUP_S: f32 = 0.45;
+/// Full wind-up of a Stalker's swing in seconds.
+pub const STALKER_ATTACK_WINDUP_S: f32 = 0.65;
+
+/// Short-term reactions of a monster: noticing, winding up, being hit, dying.
+/// All timers are in seconds. Presentation code may read them; only `uc-ai` writes them.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
+pub struct MonsterBrain {
+    /// Not in play yet (waiting inside a closed Rift): cannot sense, move, or be hit.
+    pub dormant: bool,
+    /// Held in place by someone else's power (Tailor thread). Stays staggered until released.
+    pub pinned: bool,
+    /// Standing still and staring at what it just noticed, before it acts.
+    pub reaction: f32,
+    /// Counts down to the moment an attack lands. `> 0` means "wind-up, get out of reach".
+    pub attack_windup: f32,
+    /// Full length of the current wind-up, so `1 - attack_windup / attack_windup_total` is progress.
+    pub attack_windup_total: f32,
+    /// Recovery after a finished swing: it cannot move or turn yet.
+    pub attack_recovery: f32,
+    /// While `> 0` another strike cannot stagger it again.
+    pub poise: f32,
+    /// While `> 0` it is absorbed by a loud noise and does not look for the player.
+    pub fixation: f32,
+    /// While `> 0` it has lost the scent and will not pick it up again.
+    pub scent_lost: f32,
+    /// Pause at a patrol point.
+    pub patrol_wait: f32,
+    /// Multiplies chase speed; `0` counts as `1`.
+    pub chase_speed_mult: f32,
+    /// Push from the last hit, m/s.
+    pub knockback: Vec3,
+    /// Seconds since death. The body stays in place for `uc_ai::CORPSE_LINGER_S`.
+    pub dead_for: f32,
 }
 
 /// Runtime monster state tracked deterministically in `World`.
@@ -108,6 +149,8 @@ pub struct MonsterState {
     pub search_timer: f32,
     pub attack_cooldown: f32,
     pub alive: bool,
+    #[serde(default)]
+    pub brain: MonsterBrain,
 }
 
 /// Flammable spilled oil pool component.
@@ -116,6 +159,15 @@ pub struct OilPool {
     pub radius: f32,
     pub ignited: bool,
     pub burn_remaining: f32,
+}
+
+impl OilPool {
+    /// `burn_remaining` of a pool that has burnt out and cannot be lit again.
+    pub const SPENT: f32 = -1.0;
+
+    pub fn spent(&self) -> bool {
+        self.burn_remaining < 0.0
+    }
 }
 
 /// Thrown acoustic decoy bell.
@@ -132,7 +184,10 @@ pub struct RemnantPickup {
     pub item_id: String,
     pub slot: RemnantSlot,
     pub power: f32,
+    pub trait_slots: u8,
+    pub has_unique_trait: bool,
     pub affix_tag: String,
+    pub kill_method: KillMethod,
     pub collected: bool,
 }
 
@@ -190,6 +245,31 @@ pub struct PointLight {
     pub radius: f32,
 }
 
+/// Optional named mesh asset override (falls back to `PrimitiveMesh` if unset).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct MeshAssetRef(pub String);
+
+/// Non-player character component with dialogue tree binding.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct NpcComponent {
+    pub role: NpcRole,
+    pub dialogue_id: String,
+    pub talked: bool,
+    #[serde(default)]
+    pub activity: uc_core::Activity,
+}
+
+/// Live Rift portal state capable of escalating into an Abyss snapshot.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub struct RiftPortalComponent {
+    pub category: RiftCategory,
+    pub active: bool,
+    pub sealed: bool,
+    pub escalation_timer: f32,
+    pub max_escalation: f32,
+    pub radius: f32,
+}
+
 /// Per-tick deterministic player input snapshot.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
 pub struct InputFrame {
@@ -212,6 +292,11 @@ pub struct InputFrame {
     pub restart: bool,
     #[serde(default)]
     pub toggle_locale: bool,
+    #[serde(default)]
+    pub dialogue_choice: Option<u8>,
+    /// Held down to skip a cinematic moment.
+    #[serde(default)]
+    pub skip_scene: bool,
 }
 
 /// Serializable replay log for bit-exact reproduction and regression tests.
@@ -237,6 +322,12 @@ pub struct World {
     pub remnant_pickups: BTreeMap<EntityId, RemnantPickup>,
     pub extraction_gates: BTreeMap<EntityId, ExtractionGate>,
     pub meshes: BTreeMap<EntityId, PrimitiveMesh>,
+    #[serde(default)]
+    pub mesh_assets: BTreeMap<EntityId, MeshAssetRef>,
+    #[serde(default)]
+    pub npcs: BTreeMap<EntityId, NpcComponent>,
+    #[serde(default)]
+    pub rift_portals: BTreeMap<EntityId, RiftPortalComponent>,
     pub styles: BTreeMap<EntityId, SurfaceStyle>,
     pub hiding_spots: BTreeMap<EntityId, HidingSpot>,
     pub names: BTreeMap<EntityId, NameTag>,
@@ -259,6 +350,9 @@ impl World {
             remnant_pickups: BTreeMap::new(),
             extraction_gates: BTreeMap::new(),
             meshes: BTreeMap::new(),
+            mesh_assets: BTreeMap::new(),
+            npcs: BTreeMap::new(),
+            rift_portals: BTreeMap::new(),
             styles: BTreeMap::new(),
             hiding_spots: BTreeMap::new(),
             names: BTreeMap::new(),
@@ -302,6 +396,9 @@ impl World {
         self.remnant_pickups.remove(&id);
         self.extraction_gates.remove(&id);
         self.meshes.remove(&id);
+        self.mesh_assets.remove(&id);
+        self.npcs.remove(&id);
+        self.rift_portals.remove(&id);
         self.styles.remove(&id);
         self.hiding_spots.remove(&id);
         self.names.remove(&id);
@@ -337,8 +434,16 @@ impl World {
             generations: self.generations.clone(),
             alive: self.alive.clone(),
             free_indices: self.free_indices.clone(),
-            transforms: self.transforms.iter().map(|(k, v)| (remap(k), *v)).collect(),
-            velocities: self.velocities.iter().map(|(k, v)| (remap(k), *v)).collect(),
+            transforms: self
+                .transforms
+                .iter()
+                .map(|(k, v)| (remap(k), *v))
+                .collect(),
+            velocities: self
+                .velocities
+                .iter()
+                .map(|(k, v)| (remap(k), *v))
+                .collect(),
             players: self
                 .players
                 .iter()
@@ -370,6 +475,21 @@ impl World {
                 .map(|(k, v)| (remap(k), *v))
                 .collect(),
             meshes: self.meshes.iter().map(|(k, v)| (remap(k), *v)).collect(),
+            mesh_assets: self
+                .mesh_assets
+                .iter()
+                .map(|(k, v)| (remap(k), v.clone()))
+                .collect(),
+            npcs: self
+                .npcs
+                .iter()
+                .map(|(k, v)| (remap(k), v.clone()))
+                .collect(),
+            rift_portals: self
+                .rift_portals
+                .iter()
+                .map(|(k, v)| (remap(k), *v))
+                .collect(),
             styles: self.styles.iter().map(|(k, v)| (remap(k), *v)).collect(),
             hiding_spots: self
                 .hiding_spots
@@ -423,10 +543,19 @@ impl World {
             mix_bytes(&mut h, &eid.index.to_le_bytes());
             mix_f32(&mut h, p.stamina);
             mix_f32(&mut h, p.max_stamina);
-            mix_bytes(&mut h, &[p.crouching as u8, p.sprinting as u8, p.lantern_lit as u8]);
+            mix_bytes(
+                &mut h,
+                &[
+                    p.crouching as u8,
+                    p.sprinting as u8,
+                    p.lantern_lit as u8,
+                    p.activity as u8,
+                ],
+            );
             mix_f32(&mut h, p.yaw);
             mix_f32(&mut h, p.pitch);
             mix_f32(&mut h, p.health);
+            mix_f32(&mut h, p.max_health);
             mix_bytes(&mut h, &p.bells_remaining.to_le_bytes());
             mix_f32(&mut h, p.hidden_factor);
             mix_f32(&mut h, p.strike_cooldown);
@@ -440,6 +569,32 @@ impl World {
             mix_bytes(&mut h, &(m.patrol_index as u32).to_le_bytes());
             mix_f32(&mut h, m.stagger_timer);
             mix_f32(&mut h, m.burn_timer);
+            mix_f32(&mut h, m.search_timer);
+            mix_f32(&mut h, m.attack_cooldown);
+            mix_bytes(&mut h, &[m.last_known_pos.is_some() as u8]);
+            let lkp = m.last_known_pos.unwrap_or(Vec3::ZERO);
+            let b = &m.brain;
+            mix_bytes(&mut h, &[b.dormant as u8, b.pinned as u8]);
+            for v in [
+                lkp.x,
+                lkp.y,
+                lkp.z,
+                b.reaction,
+                b.attack_windup,
+                b.attack_windup_total,
+                b.attack_recovery,
+                b.poise,
+                b.fixation,
+                b.scent_lost,
+                b.patrol_wait,
+                b.chase_speed_mult,
+                b.knockback.x,
+                b.knockback.y,
+                b.knockback.z,
+                b.dead_for,
+            ] {
+                mix_f32(&mut h, v);
+            }
         }
         for (eid, o) in &self.oil_pools {
             mix_bytes(&mut h, &eid.index.to_le_bytes());
@@ -450,6 +605,9 @@ impl World {
             mix_bytes(&mut h, &eid.index.to_le_bytes());
             mix_bytes(&mut h, &[b.grounded as u8]);
             mix_f32(&mut h, b.active_timer);
+            for c in [b.velocity.x, b.velocity.y, b.velocity.z] {
+                mix_f32(&mut h, c);
+            }
         }
         for (eid, r) in &self.remnant_pickups {
             mix_bytes(&mut h, &eid.index.to_le_bytes());
@@ -459,6 +617,23 @@ impl World {
         for (eid, g) in &self.extraction_gates {
             mix_bytes(&mut h, &eid.index.to_le_bytes());
             mix_bytes(&mut h, &[g.open as u8]);
+        }
+        for (eid, ma) in &self.mesh_assets {
+            mix_bytes(&mut h, &eid.index.to_le_bytes());
+            mix_bytes(&mut h, ma.0.as_bytes());
+        }
+        for (eid, npc) in &self.npcs {
+            mix_bytes(&mut h, &eid.index.to_le_bytes());
+            mix_bytes(&mut h, &[npc.role as u8, npc.talked as u8, npc.activity as u8]);
+            mix_bytes(&mut h, npc.dialogue_id.as_bytes());
+        }
+        for (eid, rift) in &self.rift_portals {
+            mix_bytes(&mut h, &eid.index.to_le_bytes());
+            mix_bytes(
+                &mut h,
+                &[rift.category as u8, rift.active as u8, rift.sealed as u8],
+            );
+            mix_f32(&mut h, rift.escalation_timer);
         }
         h
     }

@@ -15,4 +15,7 @@ uc-ai.workspace = true
 uc-loot.workspace = true
 uc-audio.workspace = true
 uc-ui.workspace = true
+uc-anim.workspace = true
+uc-narrative.workspace = true
+uc-realm.workspace = true
 serde.workspace = true

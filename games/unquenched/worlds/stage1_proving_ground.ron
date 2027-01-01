@@ -1,8 +1,10 @@
 (
     name: "stage1_proving_ground",
+    theme: ModernCity,
     spawn_zone: ("start_alley"),
     objective_zone: ("exit_gate"),
     player_spawn: (0.0, 0.0, 17.5),
+    player_mesh_asset: Some("hero"),
     zones: [
         (
             id: ("start_alley"),
@@ -469,7 +471,7 @@
             ember_intensity: 0.0,
             material_id: 13,
             supports: [],
-            blocks_nav: false,
+            blocks_nav: true,
             crush_radius: 0.0,
         ),
         (
@@ -486,7 +488,7 @@
             ember_intensity: 0.0,
             material_id: 14,
             supports: [],
-            blocks_nav: false,
+            blocks_nav: true,
             crush_radius: 0.0,
         ),
         (
@@ -538,7 +540,7 @@
             material_id: 13,
             supports: [],
             blocks_nav: false,
-            crush_radius: 3.0,
+            crush_radius: 2.4,
         ),
     ],
     hiding_spots: [
@@ -613,24 +615,29 @@
             kind: Drone,
             rift_power: Scratch,
             intel: Drone,
-            position: (1.5, 0.0, 4.5),
+            // One loop: past the arch (visible from the alley), round the yard, across the oil.
+            position: (-1.5, 0.0, 8.0),
             patrol_points: [
-                (-0.8, 0.0, 4.5),
-                (3.8, 0.0, 4.5),
-                (1.5, 0.0, 6.2),
-                (1.5, 0.0, 2.8),
+                (6.5, 0.0, 7.0),
+                (-1.8, 0.0, 1.2),
+                (-1.2, 0.0, 8.0),
             ],
+            mesh_asset: Some("drone"),
         ),
         (
             name: "stalker_01",
             kind: Stalker,
             rift_power: Wound,
             intel: Stalker,
-            position: (0.0, 0.0, -9.5),
+            // Crosses under the hanging log, but does not live there: a bell brings it back.
+            position: (-6.2, 0.0, -13.5),
             patrol_points: [
-                (-2.0, 0.0, -9.5),
-                (2.0, 0.0, -9.5),
+                (-6.2, 0.0, -13.5),
+                (0.0, 0.0, -9.6),
+                (6.4, 0.0, -9.0),
+                (0.5, 0.0, -14.8),
             ],
+            mesh_asset: Some("stalker"),
         ),
     ],
     oil_pools: [

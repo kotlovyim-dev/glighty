@@ -30,10 +30,7 @@ pub fn run_deterministic_sim(spec: &WorldSpec, seed: RunSeed, ticks: u64) -> (u6
 }
 
 /// Checks localization key parity between `en.json` (primary) and `uk.json` (secondary).
-pub fn check_locale_parity(
-    en_json: &str,
-    uk_json: &str,
-) -> Result<usize, Vec<String>> {
+pub fn check_locale_parity(en_json: &str, uk_json: &str) -> Result<usize, Vec<String>> {
     let en: BTreeMap<String, String> =
         serde_json::from_str(en_json).map_err(|e| vec![format!("invalid en.json: {e}")])?;
     let uk: BTreeMap<String, String> =
@@ -62,6 +59,11 @@ pub fn check_locale_parity(
 }
 
 #[cfg(test)]
+mod city_tests;
+#[cfg(test)]
+mod story_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use proptest::prelude::*;
@@ -70,7 +72,9 @@ mod tests {
         DeterministicRng, FactKey, GiftTier, KillMethod, MonsterIntel, PlaystyleAxis, RemnantRoll,
         RiftCategory, SkillId, WalkthroughProfile, ZoneId,
     };
-    use uc_destruct::{CausalSource, DestructibleSpec, DestructionJournal, MaterialClass, SupportGraph};
+    use uc_destruct::{
+        CausalSource, DestructibleSpec, DestructionJournal, MaterialClass, SupportGraph,
+    };
     use uc_realm::{RealmInstance, RealmKind, RealmRegistry, RealmState, SoulBridge};
     use uc_skills::{SkillBlueprint, SkillForge, validate_skill};
     use uc_world::{WorldValidator, ZoneConnector, ZoneSpec};
@@ -120,7 +124,12 @@ mod tests {
         let bad_report = WorldValidator::validate(&bad);
         assert!(!bad_report.valid);
         assert!(bad_report.errors.iter().any(|e| e.contains("unreachable")));
-        assert!(bad_report.errors.iter().any(|e| e.contains("human clearance")));
+        assert!(
+            bad_report
+                .errors
+                .iter()
+                .any(|e| e.contains("human clearance"))
+        );
     }
 
     #[test]
@@ -143,9 +152,20 @@ mod tests {
         });
 
         let abyss_id = registry
-            .snapshot_to_abyss(reality_id, "edgewall_abyss_echo", RiftCategory::Wound, Vec3::ZERO)
+            .snapshot_to_abyss(
+                reality_id,
+                "edgewall_abyss_echo",
+                RiftCategory::Wound,
+                Vec3::ZERO,
+            )
             .expect("snapshot_to_abyss");
-        assert!(registry.get(abyss_id).unwrap().journal.is_broken("rope_anchor_01"));
+        assert!(
+            registry
+                .get(abyss_id)
+                .unwrap()
+                .journal
+                .is_broken("rope_anchor_01")
+        );
         assert_eq!(registry.get(abyss_id).unwrap().kind, RealmKind::Abyss);
 
         let mut bridge = SoulBridge {
@@ -174,7 +194,10 @@ mod tests {
                 bridge.clone(),
             )
             .expect("project_to_trial");
-        assert_eq!(registry.get(reality_id).unwrap().state, RealmState::FrozenSnapshot);
+        assert_eq!(
+            registry.get(reality_id).unwrap().state,
+            RealmState::FrozenSnapshot
+        );
         assert_eq!(registry.get(trial_id).unwrap().state, RealmState::Active);
         assert_eq!(registry.soul_bridge.as_ref().unwrap().death_cracks, 1);
     }
@@ -206,7 +229,11 @@ mod tests {
         assert_eq!(journal.len(), 3);
 
         // Re-damaging broken nodes is a no-op.
-        assert!(graph.apply_damage("a", 10.0, CausalSource::Fire, &mut journal).is_empty());
+        assert!(
+            graph
+                .apply_damage("a", 10.0, CausalSource::Fire, &mut journal)
+                .is_empty()
+        );
     }
 
     #[test]
@@ -290,7 +317,11 @@ mod tests {
         let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
         let report = WorldValidator::validate(&spec);
         assert!(report.valid, "errors: {:?}", report.errors);
-        assert!(report.warnings.is_empty(), "warnings: {:?}", report.warnings);
+        assert!(
+            report.warnings.is_empty(),
+            "warnings: {:?}",
+            report.warnings
+        );
     }
 
     #[test]
@@ -301,7 +332,10 @@ mod tests {
         let r2 = uc_sim::run_stage1_bot(&spec, RunSeed(42), 3600);
         assert_eq!(r1.final_hash, r2.final_hash);
         assert!(r1.victory, "bot failed to finish: {r1:?}");
-        assert!(r1.traps_triggered >= 1, "expected at least 1 trap triggered: {r1:?}");
+        assert!(
+            r1.traps_triggered >= 1,
+            "expected at least 1 trap triggered: {r1:?}"
+        );
         assert_eq!(r1.remnants_collected, r1.remnants_dropped);
     }
 
@@ -386,6 +420,72 @@ mod tests {
     }
 
     #[test]
+    fn stage1_picked_up_remnant_keeps_its_rolled_traits() {
+        let path = repo_root().join("games/unquenched/worlds/stage1_proving_ground.ron");
+        let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
+        // Strike a Nameless-grade Drone from each side until the one the player faces dies.
+        for offset in [Vec3::X, Vec3::NEG_X, Vec3::Z, Vec3::NEG_Z] {
+            let mut session = uc_sim::Stage1Session::new(spec.clone(), RunSeed(42));
+            let mut audio = uc_audio::HeadlessAudioSink::new();
+            let pid = session.player_id();
+            let player_pos = session.world.transforms[&pid].position;
+            let drone_id = session
+                .world
+                .monsters
+                .iter()
+                .find(|(_, m)| m.kind == uc_core::MonsterKind::Drone)
+                .map(|(&id, _)| id)
+                .expect("stage 1 has a Drone");
+            session
+                .world
+                .transforms
+                .get_mut(&drone_id)
+                .unwrap()
+                .position = player_pos + offset * 0.9;
+            let drone = session.world.monsters.get_mut(&drone_id).unwrap();
+            drone.intel = MonsterIntel::TheNameless;
+            drone.hp = 0.01;
+            session.loot.consecutive_misses = 100; // Guarantees the drop.
+            session.step_tick(
+                InputFrame {
+                    strike: true,
+                    ..Default::default()
+                },
+                &mut audio,
+            );
+            if session.monsters_killed == 0 {
+                continue;
+            }
+            let pickup = session
+                .world
+                .remnant_pickups
+                .values()
+                .next()
+                .expect("Remnant dropped")
+                .clone();
+            assert_eq!((pickup.trait_slots, pickup.has_unique_trait), (3, true));
+            assert_eq!(pickup.kill_method, KillMethod::Direct);
+            session.step_tick(
+                InputFrame {
+                    interact: true,
+                    ..Default::default()
+                },
+                &mut audio,
+            );
+            let item = session
+                .loot
+                .equipped
+                .get(&pickup.slot)
+                .expect("Remnant equipped");
+            assert_eq!((item.trait_slots, item.has_unique_trait), (3, true));
+            assert_eq!(item.kill_method, KillMethod::Direct);
+            assert_eq!(item.affix_tag, pickup.affix_tag);
+            return;
+        }
+        panic!("no strike direction killed the Drone");
+    }
+
+    #[test]
     fn stage1_defeat_and_restart_resets_cleanly() {
         let path = repo_root().join("games/unquenched/worlds/stage1_proving_ground.ron");
         let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
@@ -416,7 +516,10 @@ mod tests {
             audio.update(FIXED_DT);
         }
         assert!(audio.music_weight(uc_core::MusicState::Chase) > 0.9);
-        assert!(audio.music_duck_gain() < 0.35, "close monster must duck music");
+        assert!(
+            audio.music_duck_gain() < 0.35,
+            "close monster must duck music"
+        );
     }
 
     proptest! {
@@ -437,7 +540,7 @@ mod tests {
             }
             let tier = [
                 GiftTier::Whisper,
-                GiftTier::Echo,
+                GiftTier::Murmur,
                 GiftTier::Voice,
                 GiftTier::Call,
                 GiftTier::Hymn,
@@ -447,5 +550,424 @@ mod tests {
             let skill = SkillForge::synthesize(&profile, tier, cracks);
             prop_assert!(validate_skill(&skill).is_ok());
         }
+    }
+
+    #[test]
+    fn stage2_world_validates_cleanly() {
+        let path = repo_root().join("games/unquenched/worlds/stage2_edgewall_prologue.ron");
+        let spec = WorldSpec::load_ron(&path).expect("load stage2_edgewall_prologue.ron");
+        let report = WorldValidator::validate(&spec);
+        assert!(report.valid, "errors: {:?}", report.errors);
+        assert!(
+            report.warnings.is_empty(),
+            "warnings: {:?}",
+            report.warnings
+        );
+        assert_eq!(spec.zones.len(), 5);
+        assert!(!spec.npcs.is_empty());
+        assert!(!spec.rift_portals.is_empty());
+    }
+
+    #[test]
+    fn stage2_prologue_dialogue_validates_with_locale() {
+        let dlg_path = repo_root().join("games/unquenched/data/dialogue/prologue_edgewall.ron");
+        let bundle =
+            uc_narrative::DialogueBundle::load_ron(&dlg_path).expect("load prologue_edgewall.ron");
+        bundle.validate().expect("dialogue validation");
+
+        let en_raw = std::fs::read_to_string(repo_root().join("games/unquenched/locale/en.json"))
+            .expect("read en.json");
+        let uk_raw = std::fs::read_to_string(repo_root().join("games/unquenched/locale/uk.json"))
+            .expect("read uk.json");
+        let en: BTreeMap<String, String> = serde_json::from_str(&en_raw).expect("parse en.json");
+        let uk: BTreeMap<String, String> = serde_json::from_str(&uk_raw).expect("parse uk.json");
+
+        for key in bundle.collect_locale_keys() {
+            assert!(
+                en.contains_key(&key),
+                "en.json missing dialogue key '{key}'"
+            );
+            assert!(
+                uk.contains_key(&key),
+                "uk.json missing dialogue key '{key}'"
+            );
+        }
+    }
+
+    #[test]
+    fn stage2_glb_roundtrip_and_scale_check() {
+        let lib = uc_anim::ProceduralMeshLibrary::builtin();
+        assert_eq!(lib.len(), 28);
+        for (name, expected_h) in [
+            ("hero", Some(1.80)),
+            ("watchman", Some(1.80)),
+            ("tailor_captain", Some(1.90)),
+            ("tailor_heavy", Some(1.92)),
+            ("quarantine_medic", Some(1.78)),
+            ("drone", Some(0.92)),
+            ("stalker", Some(3.02)),
+            ("rift_wound", Some(3.85)),
+        ] {
+            let asset = lib.get(name).expect("builtin asset missing");
+            let bytes = uc_anim::encode_glb_bytes(asset).expect("encode glb");
+            let reloaded = uc_anim::load_glb_bytes(&bytes).expect("load glb");
+            let report = uc_anim::inspect_glb(&reloaded, expected_h);
+            assert!(
+                report.issues.is_empty(),
+                "{name} issues: {:?}",
+                report.issues
+            );
+            assert!(report.within_scale, "{name} scale report: {report:?}");
+        }
+    }
+
+    #[test]
+    fn stage2_prologue_bot_clears_all_three_backgrounds_deterministically() {
+        let world_path = repo_root().join("games/unquenched/worlds/stage2_edgewall_prologue.ron");
+        let dlg_path = repo_root().join("games/unquenched/data/dialogue/prologue_edgewall.ron");
+        let spec = WorldSpec::load_ron(&world_path).expect("load stage2 world");
+        let dlg = uc_narrative::DialogueBundle::load_ron(&dlg_path).expect("load dialogue");
+
+        for bg in uc_core::HeroBackground::ALL {
+            let r1 = uc_sim::run_prologue_bot(&spec, &dlg, bg, RunSeed(42), 5400);
+            let r2 = uc_sim::run_prologue_bot(&spec, &dlg, bg, RunSeed(42), 5400);
+            assert_eq!(r1.final_hash, r2.final_hash, "non-deterministic for {bg:?}");
+            assert!(r1.victory, "{bg:?} failed: {r1:?}");
+            assert!(
+                r1.projected_to_trial,
+                "{bg:?} did not project to Trial: {r1:?}"
+            );
+            assert!(r1.npcs_talked >= 2, "{bg:?} talked too few NPCs: {r1:?}");
+        }
+    }
+
+    #[test]
+    fn stage2_unsealed_rift_snapshots_edgewall_to_abyss_with_scars() {
+        let world_path = repo_root().join("games/unquenched/worlds/stage2_edgewall_prologue.ron");
+        let dlg_path = repo_root().join("games/unquenched/data/dialogue/prologue_edgewall.ron");
+        let spec = WorldSpec::load_ron(&world_path).expect("load stage2 world");
+        let dlg = uc_narrative::DialogueBundle::load_ron(&dlg_path).expect("load dialogue");
+        let mut session =
+            uc_sim::PrologueSession::new(spec, dlg, uc_core::HeroBackground::Scavenger, RunSeed(7));
+
+        session.base.destruct_runtime.sever_and_record(
+            &mut session.base.support_graph,
+            "alley_rope_anchor",
+            CausalSource::PlayerTrap,
+            &mut session.base.journal,
+        );
+        let abyss_id = session.force_abyss_snapshot().expect("abyss snapshot");
+        let abyss = session.registry.get(abyss_id).expect("abyss realm exists");
+        assert_eq!(abyss.kind, RealmKind::Abyss);
+        assert!(abyss.journal.is_broken("alley_rope_anchor"));
+    }
+
+    #[test]
+    fn stage2_contagion_projects_to_trial_preserving_soul_bridge() {
+        let world_path = repo_root().join("games/unquenched/worlds/stage2_edgewall_prologue.ron");
+        let dlg_path = repo_root().join("games/unquenched/data/dialogue/prologue_edgewall.ron");
+        let spec = WorldSpec::load_ron(&world_path).expect("load stage2 world");
+        let dlg = uc_narrative::DialogueBundle::load_ron(&dlg_path).expect("load dialogue");
+        let mut session =
+            uc_sim::PrologueSession::new(spec, dlg, uc_core::HeroBackground::Medic, RunSeed(19));
+        let mut audio = uc_audio::HeadlessAudioSink::new();
+
+        session.director.facts.set_bool("met_tailors", true);
+        session.director.facts.set_bool("contagion_diagnosed", true);
+        let tid = session
+            .project_to_kar_velen(&mut audio)
+            .expect("project_to_kar_velen");
+        assert_eq!(
+            session.registry.get(session.reality_id).unwrap().state,
+            RealmState::FrozenSnapshot
+        );
+        assert_eq!(session.registry.get(tid).unwrap().kind, RealmKind::Trial);
+        let bridge = session.registry.soul_bridge.as_ref().expect("soul bridge");
+        assert_eq!(
+            bridge
+                .facts
+                .get(&FactKey::new("bg_selected"))
+                .map(String::as_str),
+            Some("medic")
+        );
+        assert_eq!(
+            bridge
+                .facts
+                .get(&FactKey::new("met_tailors"))
+                .map(String::as_str),
+            Some("true")
+        );
+    }
+
+    fn new_prologue(background: uc_core::HeroBackground) -> uc_sim::PrologueSession {
+        let world_path = repo_root().join("games/unquenched/worlds/stage2_edgewall_prologue.ron");
+        let dlg_path = repo_root().join("games/unquenched/data/dialogue/prologue_edgewall.ron");
+        let spec = WorldSpec::load_ron(&world_path).expect("load stage2 world");
+        let dlg = uc_narrative::DialogueBundle::load_ron(&dlg_path).expect("load dialogue");
+        uc_sim::PrologueSession::new(spec, dlg, background, RunSeed(11))
+    }
+
+    fn step(session: &mut uc_sim::PrologueSession, input: InputFrame) {
+        session.step_tick(input, &mut uc_audio::HeadlessAudioSink::new());
+    }
+
+    /// Walks a scripted player to `goal`. Returns whether it got there.
+    fn walk_to(session: &mut uc_sim::PrologueSession, goal: Vec3, sprint: bool) -> bool {
+        for _ in 0..900 {
+            let pos = session.player_pos();
+            if (pos.x - goal.x).hypot(pos.z - goal.z) < 0.6 {
+                return true;
+            }
+            if session.base.outcome != uc_core::GameOutcome::Playing {
+                return false;
+            }
+            let steer = session
+                .base
+                .nav
+                .find_path(pos, goal, uc_nav::NavAgentProfile::Human)
+                .and_then(|pts| {
+                    pts.into_iter()
+                        .find(|p| (p.x - pos.x).hypot(p.z - pos.z) > 0.6)
+                })
+                .unwrap_or(goal);
+            let yaw = session.base.world.players[&session.player_id()].yaw;
+            let mut turn = (pos.x - steer.x).atan2(pos.z - steer.z) - yaw;
+            turn = (turn + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+                - std::f32::consts::PI;
+            step(
+                session,
+                InputFrame {
+                    look_delta: [turn.clamp(-0.3, 0.3), 0.0],
+                    move_axis: [0.0, 1.0],
+                    sprint,
+                    ..Default::default()
+                },
+            );
+        }
+        false
+    }
+
+    fn wait(session: &mut uc_sim::PrologueSession, ticks: u32) {
+        for _ in 0..ticks {
+            step(session, InputFrame::default());
+        }
+    }
+
+    fn press_e(session: &mut uc_sim::PrologueSession) {
+        step(
+            session,
+            InputFrame {
+                interact: true,
+                ..Default::default()
+            },
+        );
+    }
+
+    fn press_restart(session: &mut uc_sim::PrologueSession) {
+        step(
+            session,
+            InputFrame {
+                restart: true,
+                ..Default::default()
+            },
+        );
+    }
+
+    /// Talks until the conversation ends, always giving the last reply on offer.
+    fn talk_through(session: &mut uc_sim::PrologueSession) -> u32 {
+        let mut lines = 0;
+        while session.active_dialogue.is_some() {
+            lines += 1;
+            assert!(lines < 20, "conversation never ends");
+            let last = session.base.hud.dialogue_option_keys.len() as u8;
+            step(
+                session,
+                InputFrame {
+                    dialogue_choice: Some(last),
+                    ..Default::default()
+                },
+            );
+        }
+        lines
+    }
+
+    #[test]
+    fn stage2_conversation_fills_the_hud_and_holds_the_player_still() {
+        let mut session = new_prologue(uc_core::HeroBackground::Courier);
+        assert_eq!(
+            session.base.hud.objective_key.as_deref(),
+            Some("goal.s2.market")
+        );
+        assert!(walk_to(&mut session, Vec3::new(1.0, 0.0, 18.4), false));
+        press_e(&mut session);
+        let hud = &session.base.hud;
+        assert!(hud.dialogue_active);
+        assert_eq!(
+            hud.dialogue_speaker_key.as_deref(),
+            Some("npc.watchman.name")
+        );
+        assert_eq!(
+            hud.dialogue_text_key.as_deref(),
+            Some("dlg.watchman.greeting")
+        );
+        assert!((2..=4).contains(&hud.dialogue_option_keys.len()));
+
+        let before = session.player_pos();
+        for _ in 0..60 {
+            step(
+                &mut session,
+                InputFrame {
+                    move_axis: [1.0, 1.0],
+                    sprint: true,
+                    strike: true,
+                    ..Default::default()
+                },
+            );
+        }
+        let drift = session.player_pos().distance(before);
+        assert!(drift < 0.05, "drifted {drift} m while talking");
+        assert!(talk_through(&mut session) >= 3);
+        let hud = &session.base.hud;
+        assert!(!hud.dialogue_active && hud.dialogue_text_key.is_none());
+        assert!(hud.dialogue_option_keys.is_empty());
+        // The siren interrupts the talk, and the Rift opens a moment later, not at once.
+        wait(&mut session, 5);
+        assert!(!session.base.world.rift_portals.values().any(|r| r.active));
+        wait(&mut session, 240);
+        assert!(session.base.world.rift_portals.values().all(|r| r.active));
+    }
+
+    #[test]
+    fn stage2_running_past_everyone_still_reaches_the_ending() {
+        let mut session = new_prologue(uc_core::HeroBackground::Scavenger);
+        for goal in [
+            Vec3::new(0.0, 0.0, 9.0),
+            Vec3::new(3.4, 0.0, 1.0),
+            Vec3::new(0.0, 0.0, -6.8),
+            Vec3::new(0.0, 0.0, -25.5),
+        ] {
+            assert!(walk_to(&mut session, goal, true), "stopped before {goal:?}");
+        }
+        assert_eq!(
+            session.base.hud.objective_key.as_deref(),
+            Some("goal.s2.behind_line")
+        );
+        wait(&mut session, 420);
+        assert!(session.base.world.monsters.values().all(|m| !m.alive));
+        assert_eq!(
+            session.base.monsters_killed, 0,
+            "the Tailors' kills are not the player's"
+        );
+        assert_eq!(
+            session.base.hud.objective_key.as_deref(),
+            Some("goal.s2.captain")
+        );
+
+        // Straight past the captain too, and up to the closed seam.
+        assert!(walk_to(&mut session, Vec3::new(-2.6, 0.0, -46.0), true));
+        press_e(&mut session);
+        talk_through(&mut session);
+        wait(&mut session, 60 * 45);
+        assert_eq!(
+            session.base.outcome,
+            uc_core::GameOutcome::Playing,
+            "the ending waits for the player"
+        );
+        assert_eq!(
+            session.base.hud.objective_key.as_deref(),
+            Some("goal.s2.threshold")
+        );
+        press_e(&mut session);
+        wait(&mut session, 60);
+        assert_eq!(
+            session.base.outcome,
+            uc_core::GameOutcome::Playing,
+            "no snap to victory"
+        );
+        wait(&mut session, 180);
+        assert_eq!(session.base.outcome, uc_core::GameOutcome::Victory);
+        assert!(session.director.projected_to_trial && session.director.abyss_snapshot_taken);
+    }
+
+    #[test]
+    fn stage2_chase_can_be_lost_and_resumes_at_the_alley() {
+        let mut session = new_prologue(uc_core::HeroBackground::Medic);
+        assert!(walk_to(&mut session, Vec3::new(1.0, 0.0, 18.4), false));
+        press_e(&mut session);
+        talk_through(&mut session);
+        for goal in [
+            Vec3::new(3.4, 0.0, 1.0),
+            Vec3::new(0.0, 0.0, -6.8),
+            Vec3::new(0.0, 0.0, -8.4),
+        ] {
+            assert!(walk_to(&mut session, goal, true));
+        }
+        assert_eq!(
+            session.base.hud.objective_key.as_deref(),
+            Some("goal.s2.run")
+        );
+        // A second of warning before anything can hurt, then standing still is fatal.
+        let health = session.base.hud.health_ratio;
+        wait(&mut session, 60);
+        assert_eq!(session.base.hud.health_ratio, health);
+        wait(&mut session, 60 * 20);
+        assert_eq!(session.base.outcome, uc_core::GameOutcome::Defeated);
+
+        press_restart(&mut session);
+        assert_eq!(session.base.outcome, uc_core::GameOutcome::Playing);
+        assert!(session.player_pos().z < -4.0 && session.player_pos().z > -7.5);
+        assert!(session.director.facts.has_flag("met_watchman"));
+        assert_eq!(session.base.hud.health_ratio, 1.0);
+        assert!(
+            walk_to(&mut session, Vec3::new(0.0, 0.0, -25.5), true),
+            "second try works"
+        );
+
+        // Restarting while alive starts the whole prologue over.
+        press_restart(&mut session);
+        assert!(!session.director.facts.has_flag("met_watchman"));
+        assert!(session.player_pos().z > 15.0);
+    }
+
+    #[test]
+    fn stage1_goals_teach_in_order_and_knowledge_survives_a_restart() {
+        let path = repo_root().join("games/unquenched/worlds/stage1_proving_ground.ron");
+        let spec = WorldSpec::load_ron(&path).expect("load stage1_proving_ground.ron");
+        let mut session = uc_sim::Stage1Session::new(spec, RunSeed(5));
+        let goal = |session: &mut uc_sim::Stage1Session| {
+            session.step_tick(
+                InputFrame::default(),
+                &mut uc_audio::HeadlessAudioSink::new(),
+            );
+            session.hud.objective_key.clone().unwrap_or_default()
+        };
+        let learn = |session: &mut uc_sim::Stage1Session, kind| {
+            session.notebook.entries.insert(
+                kind,
+                uc_ai::MonsterKnowledge {
+                    observed_progress: 1.0,
+                    senses_unlocked: true,
+                    habits_unlocked: true,
+                    weakness_unlocked: true,
+                },
+            );
+        };
+        assert_eq!(goal(&mut session), "goal.observe_drone");
+        learn(&mut session, uc_core::MonsterKind::Drone);
+        assert_eq!(goal(&mut session), "goal.throw_bell");
+
+        let pid = session.player_id();
+        session.world.transforms.get_mut(&pid).unwrap().position = Vec3::new(5.0, 0.0, -2.5);
+        assert_eq!(goal(&mut session), "goal.observe_stalker");
+        learn(&mut session, uc_core::MonsterKind::Stalker);
+        assert_eq!(goal(&mut session), "goal.cut_rope");
+
+        session.restart();
+        assert_eq!(session.tick, 0);
+        assert!(
+            session
+                .notebook
+                .knows_weakness(uc_core::MonsterKind::Stalker)
+        );
     }
 }
